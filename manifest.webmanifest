@@ -1,7 +1,7 @@
 {
   "name": "Titans Tackle Fishing App",
   "short_name": "Titans Tackle",
-  "description": "Fishing Academy, Lake Explorer and Rainy Lake Kids Adventure",
+  "description": "Fishing Academy, Lake Explorer, Kids Adventure, and My Hikes & Expeditions",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
