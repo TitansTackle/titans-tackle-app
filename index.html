@@ -36,7 +36,6 @@ img{max-width:100%;display:block}
 .logochip img{width:100%;height:100%;object-fit:contain;border-radius:12px}
 .brand{font-size:1.55rem;font-weight:900;letter-spacing:.4px;line-height:1}
 .tag{font-size:.76rem;color:#d6ecff;letter-spacing:1.25px;margin-top:4px}
-.notice{background:rgba(255,255,255,.16);color:#fff;padding:10px 14px;border-radius:12px;font-size:.86rem;font-weight:700;white-space:nowrap;border:1px solid rgba(255,255,255,.16)}
 .nav{display:flex;gap:8px;overflow-x:auto;padding:16px 0 14px}
 .nav button{border:0;padding:11px 17px;border-radius:12px;background:#dfeeff;color:#184269;font-weight:800;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .nav button.active{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 8px 18px rgba(11,78,162,.22)}
@@ -73,7 +72,7 @@ textarea{min-height:88px;resize:vertical}
 .warning{background:#fff5e3;color:#84540e;padding:12px;border-radius:12px;border:1px solid #f1ddae}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #e1ecfa}th{font-size:.82rem;color:#58728e}footer{text-align:center;padding:26px 5px 34px;color:#58708a;font-size:.85rem}.hidden{display:none!important}.small{font-size:.8rem}.chip{display:inline-block;background:#e8f2ff;border-radius:8px;padding:5px 8px;margin:2px;color:#18446d}.thumb{height:108px;background:linear-gradient(135deg,#edf6ff,#dff0ff);border:1px solid #d7e8f9;border-radius:14px;display:grid;place-items:center;font-size:2.7rem;margin-bottom:12px}.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.empty{padding:18px;border:1px dashed #b6cae0;border-radius:12px;color:#5f7990;background:#f9fbff}.rowitem{padding:12px 0;border-bottom:1px solid #e5eef9}.rowitem:last-child{border:0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:12px;border-radius:16px}.stat strong{display:block;font-size:1.3rem}.brandline{display:flex;align-items:center;gap:12px;margin-bottom:8px}.mini-logo{width:52px;height:52px;border-radius:14px;background:#fff;padding:4px;box-shadow:0 4px 14px rgba(11,78,162,.10)}
 @media (max-width:800px){.hero-grid{grid-template-columns:1fr}.hero-side{justify-content:flex-start}.hero-logo-card{max-width:220px}}
-@media (max-width:560px){.wrap{padding:12px}.top .wrap{align-items:flex-start;flex-direction:column}.notice{font-size:.78rem}.hero{padding:20px}.brand{font-size:1.22rem}.logochip{width:62px;height:62px}}
+@media (max-width:560px){.wrap{padding:12px}.top .wrap{align-items:flex-start;flex-direction:column}.hero{padding:20px}.brand{font-size:1.22rem}.logochip{width:62px;height:62px}}
 
 /* Adventure redesign */
 :root{--brand:#084c9f;--brand-2:#0788da;--accent:#ff9d26;--text:#15324f;--line:#dbe9f6;--muted:#586f87}
@@ -133,7 +132,6 @@ body{background:#eef5fc}.top{background:#072448}.top .wrap{padding-top:9px;paddi
         <div class="tag">TESTED • PROVED • APPROVED</div>
       </div>
     </div>
-    <div class="notice">PUBLIC PREVIEW · SHOP ON WEBSITE</div>
   </div>
 </header>
 <main class="wrap">
@@ -150,7 +148,7 @@ body{background:#eef5fc}.top{background:#072448}.top .wrap{padding-top:9px;paddi
     <a class="app-extra-link" href="expeditions.html">🥾 My Hikes & Expeditions ↗</a>
   </nav>
   <div id="view"></div>
-  <footer>Made for Titans Tackle · International Falls, Minnesota · Version 1.7 — Academy, Explorer, Kids Adventure & Expeditions<br>Catch logs and spinner ideas stay on this device, not online accounts. Weather and photos require internet. Shop purchases happen on the official website.</footer>
+  <footer>© 2026 Titans Tackle · International Falls, Minnesota<br><span>Made for the water. Built for the adventure.</span></footer>
 </main>
 <script>
 'use strict';
@@ -244,7 +242,7 @@ function home(){
   <div class="dash-weather"><div class="dash-weather-title"><span>⛅ TITANS TACKLE WEATHER REPORT</span><span class="live-dot">${weatherData?'● LIVE':'● ONLINE FORECAST'}</span></div><div class="dash-weather-top"><div><strong>${esc(selectedWeather)}</strong><small>Minnesota · Current conditions</small></div><div class="dash-temp">${temp==null?'--':Math.round(temp)+'°'}<small>F</small></div></div><div class="weather-strip"><span>${condition?esc(condition[0]+' '+condition[1]):weatherLoading?'Updating forecast…':'Forecast available online'}</span><span>💨 Wind ${wind==null?'--':Math.round(wind)+' mph'}</span></div><button data-go="weather" class="weather-cta">See 5-day forecast <span>→</span></button></div>
   <button class="dash-map" data-go="maps"><span class="dash-icon">🧭</span><span class="dash-label">EXPLORE MINNESOTA</span><strong>One state.<br>Thousands of places to fish.</strong><span class="dash-map-cta">Lake maps & access →</span></button>
 </section>
-<section class="home-section"><div class="home-section-title"><div><span class="home-overline">FROM OUR TACKLE BENCH</span><h2>Featured tackle</h2></div><button data-go="shop">Browse all products →</button></div><div class="product-shelf">${featured.map(p=>`<button class="shelf-card" data-go="shop"><div class="shelf-img">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.cat||p.name)}" onerror="this.style.display='none'">`:'🎣'}</div><div class="shelf-info"><span> TITANS TACKLE </span><strong>${esc(p.cat||p.name)}</strong><small>View product options ↗</small></div></button>`).join('')}</div><p class="catalog-note">Product information comes from your imported GoDaddy catalog. Purchases are completed on your official website; this prototype does not accept payments.</p></section>
+<section class="home-section"><div class="home-section-title"><div><span class="home-overline">FROM OUR TACKLE BENCH</span><h2>Featured tackle</h2></div><button data-go="shop">Browse all products →</button></div><div class="product-shelf">${featured.map(p=>`<button class="shelf-card" data-go="shop"><div class="shelf-img">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.cat||p.name)}" onerror="this.style.display='none'">`:'🎣'}</div><div class="shelf-info"><span> TITANS TACKLE </span><strong>${esc(p.cat||p.name)}</strong><small>View product options ↗</small></div></button>`).join('')}</div></section>
 <section class="home-section"><div class="home-section-title"><div><span class="home-overline">MORE THAN JUST TACKLE</span><h2>Make the most of every trip</h2></div></div><div class="action-row"><button data-go="fishing"><span>🐟</span><strong>Catch Log</strong><small>Save your fishing memories</small><i>→</i></button><button data-go="spinner"><span>🧰</span><strong>Build a Spinner</strong><small>Design a custom combination</small><i>→</i></button><button data-go="learn"><span>📖</span><strong>Fishing Academy</strong><small>Tips, skills & tackle history</small><i>→</i></button></div></section>
 <section class="story-band"><div><span class="home-overline">FAMILY OWNED · INTERNATIONAL FALLS, MN</span><h2>Old-school roots.<br>Next-generation adventures.</h2><p>From the Kenet Tackle legacy to what Bill and Titan are building today.</p><button data-go="learn">Discover our story →</button></div><img src="${LOGO}" alt="Titans Tackle logo"></section>`;
 }
