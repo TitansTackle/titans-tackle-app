@@ -390,7 +390,7 @@ function loadTile(z,x,y){const n=2**z;if(y<0||y>=n)return null;const xx=((x%n)+n
  const img=new Image();item={img,status:'loading'};tileCache.set(key,item);
  img.onload=()=>{item.status='ready';requestMapRender();};
  img.onerror=()=>{item.status='failed';failCount++;if(failCount===1)byId('mapWarning').textContent='Some '+mapState.layer+' map tiles did not load. Check your internet connection, or switch between Satellite and Streets. Hiking notes and exports still work.';requestMapRender();};
- img.referrerPolicy='no-referrer';img.src=mapState.layer==='satellite'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+xx:'https://tile.openstreetmap.org/'+z+'/'+xx+'/'+y+'.png';
+ img.src=mapState.layer==='satellite'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+xx:'https://tile.openstreetmap.org/'+z+'/'+xx+'/'+y+'.png';
  if(tileCache.size>350){const first=tileCache.keys().next().value;tileCache.delete(first);}
  return item;
 }
