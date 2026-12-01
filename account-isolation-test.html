@@ -3,7 +3,7 @@
 </style></head><body><header><div><a href="./adventure.html" style="color:white">← Back to Adventure Hub</a><h1>🔒 Account Isolation Test</h1><div>Read-only access checks for adult family accounts</div></div></header><main>
 <div class="box note"><strong>Administrator test only.</strong> Run this page in an InPrivate window signed into your second adult test account. Tests inspect data visibility without changing or deleting anyone's records. Never paste passwords, user tokens, or GPS details into ChatGPT.</div>
 <section class="box" id="authBox"><h2>Second adult account</h2><p class="muted">Sign in with the second test account. If you already signed in to this browser, the session may be recognized automatically.</p><div class="grid"><div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div></div><p><button id="login">Sign In</button> <button id="signOut" style="background:#e9f2f6;color:#165a76">Sign Out</button></p><p id="who" class="status">Checking sign-in…</p></section>
-<section class="box"><h2>Run the security review</h2><p class="muted">This page checks anonymous visibility, whether the signed-in account sees only its own records, and whether inserting a row with a different owner ID is refused. The failed-insert check uses a random nonexistent UUID and contains no personal data.</p><button id="run" disabled>Run Read/Insert Security Checks</button><p class="muted"><small>To fully validate isolation, test with a separately authenticated account, then have a security reviewer inspect the resulting requests and policies. A self-test does not replace a full audit.</small></p><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="results"><tr><td colspan="2">Sign in, then run checks.</td></tr></tbody></table></section>
+<section class="box"><h2>Run the security review</h2><p class="muted">This page checks anonymous visibility, whether the signed-in account sees only its own records, and whether the second account can see records belonging to another user. No records are created, modified, or deleted.</p><button id="run" disabled>Run Read Security Checks</button><p class="muted"><small>To fully validate isolation, test with a separately authenticated account, then have a security reviewer inspect the resulting requests and policies. A self-test does not replace a full audit.</small></p><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="results"><tr><td colspan="2">Sign in, then run checks.</td></tr></tbody></table></section>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
 (()=>{'use strict';
 const URL='https://ygdokoncrhhlaeqxxbby.supabase.co',KEY='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
@@ -22,11 +22,7 @@ try{
   const foreign=own.data.filter(x=>(x.owner_id||x.user_id)!==user.id);
   row(name+' — signed-in visibility',foreign.length===0,own.data.length+' rows returned; '+foreign.length+' have another owner');
  }
- // Attempt to INSERT a minimal harmless row owned by a random UUID that cannot match this account.
- const fakeOwner=crypto.randomUUID();
- const probe=await db.from('family_profiles').insert({owner_id:fakeOwner,display_name:'tt-security-test',profile_type:'child',avatar:{}}).select('id');
- row('Forged owner on INSERT',Boolean(probe.error)&&(!probe.data||!probe.data.length),probe.error?'Rejected by server (expected).':'Insert was unexpectedly accepted. STOP PUBLIC LAUNCH.');
- if(!probe.error&&probe.data?.length){row('Safety alert',false,'Unexpected insert succeeded. Do not delete or modify unrelated data; review policies with a qualified administrator.')}
+ row('Unauthorized writes',false,'Not tested on this page. Use transactional policy tests before public release.');
 }catch(e){row('Test error',false,String(e.message||e))}
 finally{$('run').disabled=!user}
 }
