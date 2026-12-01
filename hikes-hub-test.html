@@ -113,7 +113,33 @@ body.show-advanced[data-page="explore"] #discoveryPanel{display:block}
 .cloud-tag{border-radius:30px;padding:5px 10px;background:#edf4fb;color:#23618d;font-weight:700;font-size:.76rem}
 .cloud-hint{padding:10px;background:#fff8e7;border:1px solid #f2d7a0;border-radius:10px;color:#795119;font-size:.84rem;margin:10px 0}
 .cloud-quiet{color:#55768f;font-size:.82rem}
-</style></head><body><header class="top"><div class="wrap"><div><h1>🥾 My Hikes & Expeditions</h1><p>Keep a private journal of every hike, trail idea, outdoor discovery, and family adventure.</p></div><a class="home" href="index.html">← Back to Titans Tackle App</a></div></header>
+</style>
+<style id="tt-hub-access-css">
+#tt-hub-access{position:fixed;inset:0;z-index:2147483646;background:#ebf4f5;color:#173b4b;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+#tt-hub-access .tt-access-card{width:min(100%,460px);background:white;box-shadow:0 15px 50px #102e4b24;border:1px solid #d5e5e9;border-radius:20px;padding:26px;text-align:center}
+#tt-hub-access a{display:inline-flex;background:#075c82;padding:12px 17px;color:#fff;border-radius:11px;text-decoration:none;font-weight:700}
+#tt-hub-access strong{font-size:1.35rem}#tt-hub-access p{line-height:1.5}
+</style>
+<script id="tt-hub-access-script" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+window.ttHubGate={validated:false,initDone:false};
+window.addEventListener('DOMContentLoaded',async()=>{
+ const layer=document.getElementById('tt-hub-access'),msg=document.getElementById('tt-hub-access-message');
+ try{
+  if(!window.supabase?.createClient)throw Error('Cannot load sign-in service. Check your connection.');
+  const client=window.supabase.createClient('https://ygdokoncrhhlaeqxxbby.supabase.co','sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const r=await client.auth.getUser();if(r.error||!r.data.user)throw Error('Sign in to your adult account from the Adventure Hub first.');
+  const id=sessionStorage.getItem('tt_hub_profile');if(!id)throw Error('Choose a family profile in the Adventure Hub first.');
+  const q=await client.from('family_profiles').select('id,display_name,profile_type').eq('id',id).eq('owner_id',r.data.user.id).maybeSingle();
+  if(q.error)throw q.error;if(!q.data)throw Error('That family profile is not available in this account. Choose a profile again.');
+  sessionStorage.setItem('tt_hub_profile_name',q.data.display_name);window.ttHubGate.validated=true;
+  const label=document.getElementById('tt-hub-nav-label');if(label)label.textContent='🎣 Titans Tackle • Exploring as '+q.data.display_name;
+  layer.remove();
+ }catch(e){msg.textContent=String(e?.message||e)}
+ window.ttHubGate.initDone=true;
+});
+</script>
+</head><body><div id="tt-hub-access" role="dialog" aria-modal="true" aria-label="Adventure account access"><div class="tt-access-card"><div style="font-size:2.5rem;margin-bottom:8px">🎣</div><strong>Adventure Hub Sign-In</strong><p id="tt-hub-access-message">Checking your adult account and selected family profile…</p><a href="./adventure-hub-test.html">← Open Adventure Hub</a></div></div><header class="top"><div class="wrap"><div><h1>🥾 My Hikes & Expeditions</h1><p>Keep a private journal of every hike, trail idea, outdoor discovery, and family adventure.</p></div><a class="home" href="index.html">← Back to Titans Tackle App</a></div></header>
 <main class="wrap">
 <nav class="simple-nav" aria-label="Hiking app sections">
  <button type="button" data-view="record" aria-selected="true">🥾 Start Hike</button>
@@ -686,6 +712,6 @@ init().catch(e=>status(e.message,true));
 
 <style id="tt-hub-navigation-style">.tt-hub-nav{position:relative;z-index:1100;background:#073955;color:white;padding:11px 16px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 3px 14px #002b4940}.tt-hub-nav-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tt-hub-nav a{display:inline-flex;text-decoration:none;background:#fff;color:#064f6e;border-radius:9px;padding:9px 12px;font-weight:750}.tt-hub-nav span{font-size:.92rem}.tt-hub-nav strong{color:#f7d98d}</style>
 <script id="tt-hub-navigation-script">
-(()=>{'use strict';const nav=document.createElement('nav');nav.className='tt-hub-nav';nav.setAttribute('aria-label','Adventure Hub navigation');const inner=document.createElement('div');inner.className='tt-hub-nav-inner';const info=document.createElement('span');let label='No profile selected';try{const id=sessionStorage.getItem('tt_hub_profile'),name=sessionStorage.getItem('tt_hub_profile_name');if(id&&name)label='Exploring as '+name}catch(e){}info.textContent='🎣 Titans Tackle • '+label;const home=document.createElement('a');home.href='./adventure-hub-test.html';home.textContent='← Hub / Switch Profile';inner.append(info,home);nav.append(inner);document.body.prepend(nav);})();
+(()=>{'use strict';const nav=document.createElement('nav');nav.className='tt-hub-nav';nav.setAttribute('aria-label','Adventure Hub navigation');const inner=document.createElement('div');inner.className='tt-hub-nav-inner';const info=document.createElement('span');info.id='tt-hub-nav-label';let label='No profile selected';try{const id=sessionStorage.getItem('tt_hub_profile'),name=sessionStorage.getItem('tt_hub_profile_name');if(id&&name)label='Exploring as '+name}catch(e){}info.textContent='🎣 Titans Tackle • '+label;const home=document.createElement('a');home.href='./adventure-hub-test.html';home.textContent='← Hub / Switch Profile';inner.append(info,home);nav.append(inner);document.body.prepend(nav);})();
 </script>
 </body></html>
