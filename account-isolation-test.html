@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#083b5a"><title>Titans Tackle | Private Access Test</title><style>
+:root{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#19394c;background:#edf6f7}*{box-sizing:border-box}body{margin:0}header{background:#074462;color:white;padding:23px}main,header>div{max-width:900px;margin:auto}main{padding:22px 18px}.box{background:white;border:1px solid #cfdee4;border-radius:17px;padding:22px;margin-bottom:18px}h1{margin:0 0 6px;font-size:1.8rem}h2{font-size:1.25rem;margin:0 0 12px}.muted{color:#5b7682}.note{background:#fff6dc;padding:12px;border:1px solid #e8d3a1;border-radius:12px}button{padding:12px 17px;border:0;border-radius:10px;background:#0b6c89;color:white;font:inherit;font-weight:750;cursor:pointer}button:disabled{opacity:.5}input{display:block;width:100%;padding:12px;border:1px solid #b8d1da;border-radius:10px;font:inherit}label{display:block;font-weight:700;margin:12px 0 4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px}.status{border:1px solid #c1dfe6;background:#e9f6fa;padding:13px;border-radius:11px;margin:14px 0;white-space:pre-wrap}.pass{color:#176849}.fail{color:#b33328}.warn{color:#875e18}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d9e7ea;text-align:left;padding:10px;overflow-wrap:anywhere}a{color:#0b6687}small{font-size:.81rem}
+</style></head><body><header><div><a href="./adventure.html" style="color:white">← Back to Adventure Hub</a><h1>🔒 Account Isolation Test</h1><div>Read-only access checks for adult family accounts</div></div></header><main>
+<div class="box note"><strong>Administrator test only.</strong> Run this page in an InPrivate window signed into your second adult test account. Tests inspect data visibility without changing or deleting anyone's records. Never paste passwords, user tokens, or GPS details into ChatGPT.</div>
+<section class="box" id="authBox"><h2>Second adult account</h2><p class="muted">Sign in with the second test account. If you already signed in to this browser, the session may be recognized automatically.</p><div class="grid"><div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div></div><p><button id="login">Sign In</button> <button id="signOut" style="background:#e9f2f6;color:#165a76">Sign Out</button></p><p id="who" class="status">Checking sign-in…</p></section>
+<section class="box"><h2>Run the security review</h2><p class="muted">This page checks anonymous visibility, whether the signed-in account sees only its own records, and whether inserting a row with a different owner ID is refused. The failed-insert check uses a random nonexistent UUID and contains no personal data.</p><button id="run" disabled>Run Read/Insert Security Checks</button><p class="muted"><small>To fully validate isolation, test with a separately authenticated account, then have a security reviewer inspect the resulting requests and policies. A self-test does not replace a full audit.</small></p><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="results"><tr><td colspan="2">Sign in, then run checks.</td></tr></tbody></table></section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
+(()=>{'use strict';
+const URL='https://ygdokoncrhhlaeqxxbby.supabase.co',KEY='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
+const $=id=>document.getElementById(id);let db=null,user=null;
+function notice(msg){$('who').textContent=msg;$('run').disabled=!user}
+function row(label,okay,detail){const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=label;b.textContent=(okay?'PASS — ':'REVIEW — ')+detail;b.className=okay?'pass':'warn';tr.append(a,b);$('results').append(tr)}
+async function session(){const r=await db.auth.getUser();user=r.data?.user||null;notice(user?'Authenticated as '+user.email+' (account ID '+user.id+').':'Not signed in. Use the second adult account.')}
+async function run(){if(!user)return;const out=$('results');out.replaceChildren();$('run').disabled=true;
+try{
+ const tmp=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}});
+ for(const name of ['family_profiles','family_game_progress','hikes']){
+  const anon=await tmp.from(name).select('id',{count:'exact',head:true});
+  row(name+' — anonymous',!anon.error&&anon.count===0,anon.error?'Server rejected query ('+anon.error.code+').':anon.count+' visible rows (expected 0)');
+  const own=await db.from(name).select(name==='family_profiles'?'id,owner_id':name==='hikes'?'id,user_id':'id,owner_id').limit(1000);
+  if(own.error){row(name+' — signed-in visibility',false,own.error.message);continue}
+  const foreign=own.data.filter(x=>(x.owner_id||x.user_id)!==user.id);
+  row(name+' — signed-in visibility',foreign.length===0,own.data.length+' rows returned; '+foreign.length+' have another owner');
+ }
+ // Attempt to INSERT a minimal harmless row owned by a random UUID that cannot match this account.
+ const fakeOwner=crypto.randomUUID();
+ const probe=await db.from('family_profiles').insert({owner_id:fakeOwner,display_name:'tt-security-test',profile_type:'child',avatar:{}}).select('id');
+ row('Forged owner on INSERT',Boolean(probe.error)&&(!probe.data||!probe.data.length),probe.error?'Rejected by server (expected).':'Insert was unexpectedly accepted. STOP PUBLIC LAUNCH.');
+ if(!probe.error&&probe.data?.length){row('Safety alert',false,'Unexpected insert succeeded. Do not delete or modify unrelated data; review policies with a qualified administrator.')}
+}catch(e){row('Test error',false,String(e.message||e))}
+finally{$('run').disabled=!user}
+}
+$('login').onclick=async()=>{try{const email=$('email').value.trim(),password=$('pw').value;if(!email||!password)throw Error('Enter your login credentials.');const r=await db.auth.signInWithPassword({email,password});$('pw').value='';if(r.error)throw r.error;await session()}catch(e){notice(String(e.message||e))}};
+$('signOut').onclick=async()=>{if(db){await db.auth.signOut();user=null;notice('Signed out.')}};
+$('run').onclick=run;
+(async()=>{try{if(!window.supabase?.createClient)throw Error('Unable to load Supabase.');db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});await session()}catch(e){notice('Connection error: '+String(e.message||e))}})();
+})();
+</script></body></html>
