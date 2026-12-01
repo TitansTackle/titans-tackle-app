@@ -592,7 +592,7 @@ function avatarMarkup(compact=false){
 }
 function renderAvatar(){
   const svg = document.getElementById('avatarSvg');
-  svg.innerHTML = avatarMarkup(false);
+  svg.innerHTML = window.ttFamilyCharacterMarkup || avatarMarkup(false);if(window.ttFamilyCharacterMarkup)svg.setAttribute('viewBox','0 0 265 320');
   const setValue=(id,val)=>{ const el=document.getElementById(id); if(el) el.value=val; };
   setValue('nameInput', state.avatar.name||'Titan');
   setValue('genderSelect', state.avatar.gender||'boy');
@@ -606,7 +606,7 @@ function renderAvatar(){
   renderMiniAvatars();
 }
 function renderMiniAvatars(){
-  ['miniAvatarMap','miniAvatarGame'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML = avatarMarkup(true); });
+  ['miniAvatarMap','miniAvatarGame'].forEach(id=>{ const el=document.getElementById(id); if(el){el.innerHTML=window.ttFamilyCharacterMarkup || avatarMarkup(true);if(window.ttFamilyCharacterMarkup)el.setAttribute('viewBox','0 0 265 320');} });
 }
 ['nameInput','genderSelect','shirtSelect','hatSelect','bottomSelect','skinSelect','hairSelect','hairStyleSelect'].forEach(id=>{
   document.getElementById(id).addEventListener('change', ()=>{
@@ -776,7 +776,7 @@ try{
   const c=p.avatar.character,valid={hat:['cap','beanie','wide','none'],shirt:['orange','blue','green','red'],vest:['gold','navy','none'],gear:['rod','paddle','pack','none'],face:['warm','tan','deep','pale']};
   const defaults={hat:'cap',shirt:'orange',vest:'gold',gear:'rod',face:'warm'};
   const clean=Object.fromEntries(Object.keys(defaults).map(k=>[k,valid[k].includes(c[k])?c[k]:defaults[k]]));
-  badge.innerHTML=avatarSvg(clean);box.prepend(badge);
+  badge.innerHTML=avatarSvg(clean);box.prepend(badge);window.ttFamilyCharacterMarkup=avatarSvg(clean).replace(/^<svg[^>]+>/,'').replace(/<\/svg>$/,'');if(typeof renderAvatar==='function')renderAvatar();
  }else{badge.textContent=p.avatar?.emoji||'🎣';badge.style.fontSize='2.5rem';box.prepend(badge)}
 }catch(e){target.textContent='Character unavailable. Open the Adventure Hub to choose a profile.'}
 })();
