@@ -701,7 +701,7 @@ function message(t,err=false){ss('safeSyncStatus').textContent=t;ss('safeSyncSta
 function ownerKey(id){return 'tt_hike_sync_baseline_'+id}
 function optKey(id){return 'tt_hike_auto_enabled_'+id}
 function digest(o){const txt=JSON.stringify(o);let n=2166136261;for(let i=0;i<txt.length;i++){n^=txt.charCodeAt(i);n=Math.imul(n,16777619)}return (n>>>0).toString(16)+':'+txt.length}
-function clean(e){const x=JSON.parse(JSON.stringify(e));delete x._cloudId;delete x._syncConflict;return x}
+function clean(e){const x=JSON.parse(JSON.stringify(e));delete x._cloudId;delete x._syncConflict;delete x.id;return x}
 function same(e,r){return digest(clean(e))===digest(clean(r))}
 function getMeta(){try{return JSON.parse(localStorage.getItem(ownerKey(user.id))||'{}')}catch{return {}}}
 function setMeta(m){localStorage.setItem(ownerKey(user.id),JSON.stringify(m))}
