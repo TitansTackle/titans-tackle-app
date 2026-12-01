@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b4ea2"><title>My Hikes & Expeditions | Titans Tackle</title>
+<style>
+:root{font-family:system-ui,Segoe UI,sans-serif;color:#18364d;background:#e9f4ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(#e9f4ff,#f7fbff)}a{color:#065b91}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:linear-gradient(110deg,#084378,#0c7bbb);color:white}.wrap{max-width:1170px;margin:auto;padding:17px}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}.top h1{margin:0;font-size:1.65rem}.top p{margin:4px 0;color:#e1f2ff}.home{background:#ffffff25;color:#fff;border:1px solid #ffffff77;border-radius:10px;padding:10px 14px;text-decoration:none}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:white;border:1px solid #ccdeed;border-radius:18px;padding:18px;box-shadow:0 6px 20px #14496c13}.panel h2{margin:0 0 10px;font-size:1.18rem}.sub{color:#58768b;line-height:1.5}.field{display:grid;gap:5px;margin:12px 0}.field input,.field select,.field textarea{padding:10px;border:1px solid #bdd7e8;border-radius:10px;background:#fcfeff;width:100%}textarea{min-height:95px;resize:vertical}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.btn{background:#0b6497;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:700}.btn.subtle{color:#115b87;background:#edf7ff;border:1px solid #c5deef}.btn.warn{background:#b84343}.tiny{font-size:.86rem;color:#5d7688}.status{padding:9px 12px;border-radius:11px;background:#edf7ff;color:#075781}.status.error{background:#fff2ee;color:#9c3c22}.statbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.stat{background:#eff8ff;border:1px solid #d0e6f7;border-radius:12px;padding:9px 12px}.stat strong{display:block;font-size:1.18rem}.map{background:#def3ff;border:1px solid #b4d6e9;border-radius:15px;overflow:hidden}.map svg{width:100%;height:auto;display:block}.entry{border:1px solid #d2e5f2;background:#f7fbff;border-radius:13px;padding:12px;margin:8px 0}.entry h3{margin:0 0 4px}.pill{font-size:.75rem;border-radius:999px;background:#e1f0fb;padding:4px 8px}.gallery{display:flex;gap:8px;flex-wrap:wrap}.gallery img{max-height:130px;max-width:180px;border:1px solid #cfdfec;border-radius:10px;object-fit:cover}.callout{background:#fff8e5;border:1px solid #f0dba3;border-radius:12px;padding:12px;color:#755a24}.muted{opacity:.75}.space{height:12px}select{color:#173b52}.loc{font-variant-numeric:tabular-nums}.hide{display:none}.project-card{border:1px solid #d1e4ef;border-radius:14px;padding:13px;background:#f5fbff;margin-bottom:12px}.project-card h3{margin:0 0 6px}.project-tag{display:inline-block;background:#fff0cc;color:#765113;border:1px solid #e4c77c;border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:700}.project-tag.verified{background:#e6f3ff;color:#135a85;border-color:#bed9eb}.project-tag.custom{background:#e9f8ed;color:#287641;border-color:#b4dfc0}.project-info{margin-top:7px;color:#43677a;line-height:1.4}@media(max-width:780px){.grid{grid-template-columns:1fr}.top .wrap{align-items:flex-start;flex-direction:column}}
+
+#realHikeMap{height:430px;width:100%;position:relative;border-radius:14px;background:#ddecf3;overflow:hidden;border:1px solid #b6d5e6;isolation:isolate}
+#mapCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
+#mapCanvas:active{cursor:grabbing}
+.mapZoom{position:absolute;top:12px;left:12px;z-index:5;display:grid;box-shadow:0 2px 8px #082f4d33;border-radius:10px;overflow:hidden}
+.mapZoom button{width:43px;height:42px;background:white;color:#17364c;font-size:26px;line-height:1;border:0;border-bottom:1px solid #dde8ef;font-weight:600;cursor:pointer}
+.mapZoom button:hover{background:#e6f4fc}
+.mapAttribution{position:absolute;right:3px;bottom:2px;background:#ffffffd9;color:#334b58;padding:2px 6px;font-size:11px;z-index:5;border-radius:4px}
+#mapWarning{padding:9px 12px;background:#f2f8fc;border:1px solid #c8ddeb;border-radius:10px;margin-top:10px;color:#355f75;font-size:.9rem}
+#satelliteView[aria-pressed="true"],#streetView[aria-pressed="true"]{background:#0b6497;color:white;border-color:#0b6497}#satelliteView[aria-pressed="false"],#streetView[aria-pressed="false"]{background:#edf7ff;color:#115b87;border:1px solid #c5deef}#mapReport{white-space:pre-wrap;line-height:1.6;border:1px solid #cfe4ef;background:#f8fcff;border-radius:12px;padding:13px;margin:10px 0;font-size:.93rem}
+.maptoolbar{margin:12px 0}.maptoolbar .btn{font-size:.92rem}
+@media print {header,.top,.btn,.callout,.maptoolbar,.home,.grid>.panel:not(.map-section){display:none!important}body{background:white}.map-section{width:100%;box-shadow:none;border:0}#realHikeMap{height:420px}.wrap{max-width:none}}
+
+.savedhikes-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.savedhikes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:14px}
+.hike-card{background:#f7fbff;border:1px solid #d0e3ef;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.hike-card.active{border:2px solid #1579b0}
+.hike-thumb{height:110px;background:linear-gradient(155deg,#b3deba,#e5f3e5);position:relative;overflow:hidden}
+.hike-thumb svg{width:100%;height:100%;display:block}
+.hike-content{padding:14px;flex:1;display:flex;flex-direction:column;gap:7px}
+.hike-content h3{margin:0;font-size:1.04rem;line-height:1.35}
+.hike-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem;color:#45677a}
+.hike-stats span{background:#e5f3fb;border-radius:999px;padding:4px 8px}
+.hike-content .row{margin-top:auto;padding-top:7px}
+.hike-empty{border:1px dashed #bdd5e6;background:#f8fcff;padding:18px;border-radius:13px;margin-top:12px}
+.hike-action-secondary{background:#fff;border:1px solid #b7d5e6;color:#175679}
+.hike-action-danger{background:#fff;border:1px solid #ecb4b4;color:#a02929}
+.hike-action-danger:hover{background:#fff1f1}
+.hike-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hike-actions .btn{font-size:.82rem;padding:9px 11px}
+#hikeFilter{width:min(100%,240px);padding:10px;border-radius:10px;border:1px solid #bdd7e8;background:#fff}
+@media print{#savedHikes{display:none!important}}
+
+/* Clear new-hike flow: only show fields when creating a hike. */
+.preview-notice{padding:11px 13px;border-radius:12px;border:1px solid #b2d8ee;background:#f3faff;margin:0 0 14px;color:#245b7d;font-size:.9rem;line-height:1.5}
+
+[hidden]{display:none!important}
+.new-hike-form{background:#f4faff;border:1px solid #c6deec;border-radius:14px;padding:16px;margin-top:12px}
+.new-hike-form h3{margin:0 0 8px;font-size:1.1rem}
+#quickWelcome .btn{width:100%;font-size:1.12rem;min-height:58px;margin-top:14px}
+.new-hike-form label{display:block;font-weight:750;margin:10px 0 6px;color:#123d5b}
+.new-hike-form input{width:100%;padding:13px;border:1px solid #a8c9dd;border-radius:11px;background:#fff;color:#163652;font-size:1rem}
+.new-hike-form input:focus{outline:3px solid #a5dced;border-color:#1681ae}
+.required-note,.optional-note{font-weight:500;font-size:.78rem;color:#61798a}
+.hike-weather{margin:16px 0 20px;padding:15px;background:#eff8fc;border:1px solid #c3dfeb;border-radius:14px}
+.weather-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.weather-title-row h3{margin:0;font-size:1.05rem}
+.weather-readings{margin:12px 0 4px;line-height:1.55}
+.weather-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+.weather-metrics div{padding:10px;border:1px solid #d4e4ee;border-radius:9px;background:white}
+.weather-metrics strong{font-size:1.12rem;display:block}
+.weather-metrics small{color:#496b82;display:block}
+@media(min-width:620px){.weather-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.quick-details{margin:14px 0;padding:12px 14px;background:#f6fafb;border:1px solid #d1e0e9;border-radius:12px}
+.quick-details summary{cursor:pointer;font-weight:700;color:#245675}
+.quick-details label{display:block;margin:12px 0 5px;font-weight:650}
+.quick-details input,.quick-details select{display:block;width:100%;padding:10px;border:1px solid #bbd4e4;border-radius:9px;background:white}
+.quick-details button{margin-top:12px}
+
+#quickReady .quick-status{border-left:5px solid #16826e}
+@media(max-width:650px){#quickReady>.row>.btn{flex:1}#quickRecord h2{font-size:1.24rem}}
+/* Titans Tackle simplified mobile-first hiking interface */
+.simple-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;position:sticky;top:0;z-index:20;background:#e9f4fff2;backdrop-filter:blur(10px);padding:10px 0 12px}
+.simple-nav button{font-size:1rem;padding:15px 8px;border-radius:14px;border:2px solid #b9d6e7;background:white;color:#144e71;font-weight:800}
+.simple-nav button[aria-selected="true"]{background:#09679d;color:white;border-color:#09679d}
+.quick-panel{background:white;border:1px solid #c6dfec;box-shadow:0 6px 18px #093c5914;border-radius:17px;padding:18px;margin-bottom:14px}
+.quick-panel h2{margin:0 0 6px;font-size:1.2rem}.quick-panel label{display:block;font-weight:700;margin:11px 0 5px}
+.quick-panel input,.quick-panel select,.quick-panel textarea{width:100%;padding:12px;border-radius:11px;border:1px solid #a8cce0;font-size:1rem}
+.big-action{padding:14px 17px;min-height:50px;font-size:1.05rem}
+.quick-status{background:#eaf7ff;border:1px solid #d0e4f1;border-radius:12px;padding:12px;margin:12px 0;color:#285773}
+.quick-sub{font-size:.9rem;color:#567487;margin:4px 0 12px}
+.quick-advanced{margin:12px 0;border:1px solid #d3e4ef;border-radius:12px;background:#f8fbfe;padding:12px}
+.quick-advanced summary{cursor:pointer;font-weight:750;color:#225e80}
+body[data-page="record"] #savedHikes,body[data-page="record"] #offlinePanel,body[data-page="record"] #savedDiscoveriesPanel,body[data-page="record"] #discoveryPanel{display:none}
+body[data-page="saved"] #setupGrid,body[data-page="saved"] #extraGrid,body[data-page="saved"] #savedDiscoveriesPanel{display:none}
+body[data-page="explore"] #setupGrid,body[data-page="explore"] #savedHikes,body[data-page="explore"] #extraGrid,body[data-page="explore"] #savedDiscoveriesPanel{display:none}
+body[data-page="saved"] #quickRecord,body[data-page="saved"] #quickExplore,body[data-page="explore"] #quickRecord,body[data-page="record"] #quickExplore{display:none}
+#setupGrid #placePanel{display:none}
+#setupGrid{grid-template-columns:1fr}
+#recorderPanel .row{display:none}
+#recorderPanel .sub,#recorderPanel .tiny{display:none}
+#mapPanel .sub{display:none}
+#mapPanel .maptoolbar{display:none}
+#mapPanel #mapReport{display:none}
+body.show-advanced #mapPanel .maptoolbar,body.show-advanced #mapPanel #mapReport{display:flex;flex-wrap:wrap}
+body.show-advanced #mapPanel #mapReport{display:block}
+body.show-advanced #recorderPanel .row,body.show-advanced #recorderPanel .tiny,body.show-advanced #recorderPanel .sub{display:flex}
+body.show-advanced #setupGrid #placePanel{display:block}
+body.show-advanced #extraGrid,body.show-advanced #savedDiscoveriesPanel{display:grid}
+body.show-advanced[data-page="record"] #discoveryPanel,body.show-advanced[data-page="record"] #offlinePanel{display:block}
+body.show-advanced[data-page="explore"] #discoveryPanel{display:block}
+#quickExplorerTools{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
+#quickExplorerTools .btn{flex:1}
+#mapPanel h2{margin:0 0 12px}
+@media(max-width:650px){.wrap{padding:12px}.quick-panel{padding:14px}.simple-nav{gap:5px}.simple-nav button{font-size:.82rem;padding:13px 4px}#realHikeMap{height:370px}}
+
+/* Private cloud sync test */
+.cloud-panel{margin:16px 0;padding:18px;background:#fff;border:1px solid #c5dcea;border-radius:16px;box-shadow:0 5px 18px #0b4a7610}
+.cloud-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cloud-panel h2{margin:0 0 5px;font-size:1.22rem;color:#0d456b}
+.cloud-panel p{margin:5px 0 12px;color:#4a667d;font-size:.91rem}
+.cloud-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
+.cloud-form label{display:block;font-size:.9rem;font-weight:700;color:#1d5273}
+.cloud-form input{width:100%;margin-top:5px;padding:11px;border:1px solid #b8d2e5;border-radius:9px;background:#fff;color:#16394c}
+.cloud-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.cloud-actions button{min-height:43px}
+.cloud-status{font-size:.9rem;white-space:pre-wrap;color:#21547c;background:#eff8fd;border:1px solid #c6e2ed;border-radius:10px;padding:12px;margin-top:10px}
+.cloud-tag{border-radius:30px;padding:5px 10px;background:#edf4fb;color:#23618d;font-weight:700;font-size:.76rem}
+.cloud-hint{padding:10px;background:#fff8e7;border:1px solid #f2d7a0;border-radius:10px;color:#795119;font-size:.84rem;margin:10px 0}
+.cloud-quiet{color:#55768f;font-size:.82rem}
+</style></head><body><style id="tt-character-bridge-css">
+#tt-character-bridge{background:#e8f7fa;border:1px solid #b3dee6;margin:12px auto;max-width:1050px;border-radius:15px;padding:13px 18px;font-family:system-ui,sans-serif;color:#173b4b}
+#tt-character-bridge .tt-char-grid{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#tt-character-bridge svg{width:82px;height:98px}
+#tt-character-bridge .tt-char-name{font-weight:800;font-size:1.1rem}
+#tt-character-bridge a{color:#046281;font-weight:700}
+</style>
+<section id="tt-character-bridge" aria-label="Your family adventure character"><div class="tt-char-grid"><span aria-hidden="true">🎣</span><div><strong>My Titans Tackle Character</strong><div id="tt-character-display">Checking your selected profile…</div></div></div></section><header class="top"><div class="wrap"><div><h1>🥾 My Hikes & Expeditions</h1><p>Keep a private journal of every hike, trail idea, outdoor discovery, and family adventure.</p></div><a class="home" href="index.html">← Back to Titans Tackle App</a></div></header>
+<main class="wrap">
+<nav class="simple-nav" aria-label="Hiking app sections">
+ <button type="button" data-view="record" aria-selected="true">🥾 Start Hike</button>
+ <button type="button" data-view="saved" aria-selected="false">📖 Saved Hikes</button>
+ <button type="button" data-view="explore" aria-selected="false">🛰 Explore Map</button>
+</nav>
+
+
+<section class="cloud-panel" id="cloudPanel" aria-label="Private account and cloud sync testing">
+ <div class="cloud-heading"><div><h2>☁️ My Titans Tackle Account</h2><p>Sign in to manage your hiking records. Automatic Sync is optional and tested separately.</p></div><span class="cloud-tag" id="cloudAccountLabel">Not signed in</span></div>
+ <div id="cloudLoginArea">
+  <div class="cloud-form"><label>Email<input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Your account password"></label></div>
+  <div class="cloud-actions"><button type="button" class="btn" id="cloudSignIn">Sign In</button><button type="button" class="btn subtle" id="cloudSignUp">Create Account</button></div>
+  <span class="cloud-quiet">Email confirmation may be required. If you already signed up, use Sign In.</span>
+ </div>
+ <div id="cloudSignedInArea" hidden>
+  <p>Signed in as <strong id="cloudUserEmail"></strong>. Your saved hikes remain on this device unless you choose a cloud action.</p>
+  <div class="cloud-hint">First-time setup: Export Journal Backup before copying any hikes. Manual transfer is still available. Use the separate Automatic Sync panel to opt in after exporting a backup.</div>
+  <div class="cloud-actions"><button type="button" class="btn" id="cloudUpload">⬆ Back Up My Hikes to Cloud</button><button type="button" class="btn subtle" id="cloudDownload">⬇ Bring Cloud Hikes to This Device</button><button type="button" class="btn subtle" id="cloudSignOut">Sign Out</button></div>
+  <p class="cloud-quiet">Cloud download adds missing hikes without replacing existing ones. Hikes with conflicting local IDs are copied separately. Existing local changes are never overwritten.</p>
+ </div>
+ <div class="cloud-status" id="cloudStatus" role="status" aria-live="polite">Account testing is not connected yet. The rest of the hiking app works locally as before.</div>
+</section>
+<section class="cloud-panel" id="safeSyncPanel" aria-label="Automatic hiking sync settings">
+ <div class="cloud-heading"><div><h2>🔄 Automatic Hiking Sync — Preview</h2><p>Back up, then keep this device and your other signed-in device up to date.</p></div><span class="cloud-tag" id="safeSyncBadge">Off</span></div>
+ <div class="cloud-hint">First export a JSON Journal Backup from More Tools. Automatic sync is off until enabled on EACH device. Existing hikes aren't deleted; concurrent edits are preserved as separate versions. Do not clear browser site data.</div>
+ <div class="cloud-actions"><button type="button" class="btn" id="safeSyncEnable">Enable Automatic Sync</button><button type="button" class="btn subtle" id="safeSyncNow">Sync Now</button><button type="button" class="btn subtle" id="safeSyncDisable">Pause Sync</button></div>
+ <div class="cloud-status" id="safeSyncStatus" role="status" aria-live="polite">Automatic sync is off. Your saved hikes are unchanged.</div>
+ <p class="cloud-quiet">Syncs while this page is open, when returning to the page, and after saved changes. If you are offline it retries later. Keep the phone's browser page open when recording GPS; background GPS is not guaranteed.</p>
+</section>
+<section class="quick-panel" id="quickRecord">
+ <h2>Ready for a walk?</h2>
+ <p class="quick-sub">Name your walk, optionally add a location, and then start recording. Find older routes in <strong>Saved Hikes</strong>.</p>
+ <div id="quickWelcome">
+   <form id="newHikeForm" class="new-hike-form">
+     <label for="newHikeName">Hike name <span class="required-note">Required</span></label>
+     <input type="text" id="newHikeName" name="hikeName" maxlength="80" required autocomplete="off" placeholder="e.g. Morning River Walk" />
+     <label for="newHikeLocation">Where did you hike? <span class="optional-note">Optional</span></label>
+     <input type="text" id="newHikeLocation" name="hikeLocation" maxlength="100" autocomplete="off" placeholder="e.g. Rainy River Riverside Park" />
+     <button class="btn big-action" type="submit" id="quickNewHike">＋ Create My Hike</button>
+   </form>
+ </div>
+ <div id="quickReady" hidden>
+   <div class="quick-status" id="quickActive" aria-live="polite"></div>
+   <div class="row"><button class="btn big-action" id="quickStartGps">● Start Recording</button><button class="btn warn big-action" id="quickStopGps" disabled>■ Stop &amp; Save</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn subtle" id="quickLocate">◎ Find My GPS</button><button class="btn subtle" id="quickAwake">☀ Keep Screen Awake</button></div>
+   <details class="quick-details" id="quickOptionalDetails">
+     <summary>✎ Edit hike name or location</summary>
+     <label for="quickName">Hike name <span class="required-note">Required</span></label>
+     <input id="quickName" maxlength="80" placeholder="Example: Morning river walk"/>
+     <label for="quickLocation">Hike location <span class="optional-note">Optional</span></label>
+     <input id="quickLocation" maxlength="100" placeholder="Example: Rainy River Riverside Park"/>
+     <button type="button" class="btn subtle" id="quickSaveDetails">Save Hike Details</button>
+   </details>
+   <section class="hike-weather" aria-labelledby="hikeWeatherTitle">
+     <div class="weather-title-row"><h3 id="hikeWeatherTitle">🌤 Titan's Tackle Weather Report</h3><button type="button" class="btn subtle" id="quickWeatherRefresh">Get Weather</button></div>
+     <div id="hikeWeatherSnapshot" class="weather-readings" aria-live="polite">Weather will be saved with your hike after GPS finds your location. You can also tap Get Weather.</div>
+     <p class="tiny">Weather is a point-in-time estimate from an online weather service, not continuous measurements. It needs internet access and a GPS position.</p>
+   </section>
+   <label for="quickNotes">Hike notes</label><textarea id="quickNotes" placeholder="What did you see? Who came along?"></textarea>
+   <div class="row"><button class="btn subtle" id="quickSaveNotes">Save Notes</button><button class="btn subtle" id="quickAddDiscovery">+ Add Discovery</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn subtle" type="button" id="quickAnother">＋ Make Another Hike</button></div>
+ </div>
+</section>
+<section class="quick-panel" id="quickExplore">
+ <h2>Explore the Satellite Map</h2><p class="quick-sub">Find tree lines, clearings, and possible trails. Check permission before entering land.</p>
+ <div class="row"><button class="btn big-action" id="quickExplorerGPS">◎ My Location</button><button class="btn subtle" id="quickExplorerSatellite">🛰 Satellite</button><button class="btn subtle" id="quickExplorerStreets">🗺 Streets</button></div>
+</section>
+<div class="row" style="justify-content:space-between;margin:12px 0"><span class="tiny" id="simplePageHint">Your current walk and GPS map</span><button class="btn subtle" id="toggleAdvanced" aria-pressed="false">⚙ More Tools</button></div>
+
+<div class="callout">Your notes, trail tracks, and pictures are saved privately in this browser. Adding a place does not mean it is publicly accessible or an established trail. Export a backup regularly, especially before switching devices.</div><div class="space"></div>
+<div class="grid" id="setupGrid"><section class="panel" id="placePanel"><h2>Adventure Locations</h2>
+<label class="field">Choose a place to explore<select id="projectSelect"></select></label><div class="row"><button class="btn subtle" id="newProject">+ Add New Place</button><button class="btn subtle" id="renameProject">Rename Place</button></div>
+<div id="projectCard" class="project-card" aria-live="polite"></div>
+<label class="field">Choose a hike / expedition<select id="expSelect"></select></label><div class="row"><button class="btn" id="newExp">+ Log New Hike</button><button class="btn subtle" id="renameExp">Rename Hike</button></div><label class="field">Date of hike<input type="date" id="hikeDate"></label><label class="field">Expedition notes<textarea id="notes" placeholder="Who went, what route did you take, what did you see, and what should you remember?"></textarea></label><div class="row"><button class="btn" id="saveNotes">Save Notes</button><button class="btn subtle" id="exportJournal">Export Journal Backup</button><label class="btn subtle" style="cursor:pointer">Import Backup<input type="file" id="importJournal" accept=".json,application/json" style="display:none"></label></div><p class="tiny">Add as many hiking places and dated hikes as you like. Each hike has its own notes, discoveries, photos, and GPS track. Your records are not uploaded automatically.</p></section>
+<section class="panel" id="recorderPanel"><h2>GPS Track Recorder</h2><p class="sub">Record a private walk and export a standard GPX track. On Android, leave the page visible while recording; screen locking can pause browser GPS.</p><div class="row"><button class="btn" id="startGps">Start Tracking</button><button class="btn subtle" id="stopGps" disabled>Stop</button><button class="btn subtle" id="exportGpx" title="Optional export for another GPS app. You can view your hikes inside My Saved Hikes instead.">Export GPX</button><button class="btn subtle" id="clearTrack">Clear Track</button><button class="btn subtle" id="keepAwake" type="button" aria-pressed="false">☀ Keep Screen Awake: Off</button></div><p class="tiny" style="margin-bottom:0">To see an old route, use <strong>My Saved Hikes → View on Satellite Map</strong> below. GPX is only for exporting to other apps; Samsung Health may open it automatically.</p><div class="statbar"><div class="stat"><small>Track points</small><strong id="points">0</strong></div><div class="stat"><small>Distance</small><strong id="distance">0.00 mi</strong></div><div class="stat"><small>Accuracy</small><strong id="accuracy">—</strong></div></div><div class="status" id="gpsStatus">GPS is off. You can still record notes and add markers.</div><div id="gpsSignal" class="tiny" role="status" aria-live="polite" style="margin-top:10px">Last GPS update: none yet. Android tip: keep this page open and visible while recording.</div></section></div>
+<div class="space"></div>
+<section class="panel" id="savedHikes" aria-label="My saved hikes">
+<div class="savedhikes-head"><div><h2>🥾 My Saved Hikes</h2><p class="sub" style="margin:0">View, rename, or delete your hikes in one place. Select <strong>View on Satellite Map</strong> to reopen a saved route, notes and photos. No GPX app needed. Deleting a hike permanently removes its GPS track, photos and notes from this device.</p></div>
+<select id="hikeFilter" aria-label="Filter saved hikes"><option value="all">All locations</option><option value="tracked">Recorded GPS tracks</option></select></div>
+<div id="savedHikesGrid" class="savedhikes-grid" aria-live="polite"></div>
+<p class="tiny" style="margin-bottom:0">Hikes are saved only in this browser on this device. Use Export Journal Backup to move them or protect against data loss. GPX is an optional format for other mapping applications; on some Samsung phones it opens automatically in Samsung Health.</p>
+</section><div class="space"></div>
+<section class="panel map-section" id="mapPanel"><h2>🗺️ Interactive GPS Hiking Map</h2>
+<p class="sub">Satellite imagery shows tree lines, clearings, shorelines and possible walking corridors. Tap <strong>Use My GPS Location</strong> to center on your position, then save a starting point or record a walk.</p>
+<div class="row maptoolbar"><span style="font-weight:750">Map view:</span><button class="btn" type="button" id="satelliteView" aria-pressed="true">🛰 Satellite</button><button class="btn subtle" type="button" id="streetView" aria-pressed="false">🗺 Streets</button></div>
+<div class="row maptoolbar">
+<button class="btn" id="gpsLocate">◎ Use My GPS Location</button>
+<button class="btn subtle" id="saveStart">📍 Set Hike Start Here</button>
+<button class="btn subtle" id="showWholeRoute">Show Full Hike</button>
+<button class="btn subtle" id="generateReport">Generate Hike Details</button>
+<button class="btn subtle" id="exportGeojson">Download Map Data</button>
+<button class="btn subtle" id="printReport">Print Hike Map</button>
+</div>
+<div id="realHikeMap" role="region" aria-label="Interactive hiking map with satellite or street map tiles">
+  <canvas id="mapCanvas" aria-label="Map, drag to move, use the plus or minus buttons to zoom, click to select a location" tabindex="0"></canvas>
+  <div class="mapZoom" aria-label="Map zoom controls"><button type="button" id="zoomIn" title="Zoom in">+</button><button type="button" id="zoomOut" title="Zoom out">−</button></div>
+  <div class="mapAttribution" id="mapAttribution">Imagery: Esri, Maxar, Earthstar Geographics &amp; GIS User Community</div>
+</div>
+<div class="row" style="margin-top:10px"><span id="mapLocationText" class="tiny loc">GPS location not selected yet.</span><a id="openExternalMap" href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">View in OpenStreetMap ↗</a></div>
+<div id="mapWarning">Map imagery needs an internet connection. Satellite imagery is for visual planning, not property boundaries, current conditions, or navigation. Do not assume an apparent path is publicly accessible. Saved hikes stay on your device.</div>
+<div id="mapReport" aria-live="polite">Choose your location or record a hike, then click Generate Hike Details to create a summary.</div>
+</section>
+<div class="space"></div>
+<div class="grid" id="extraGrid"><section class="panel" id="offlinePanel"><h2>My Track Preview (offline diagram)</h2><div class="map"><svg viewBox="0 0 650 390" id="trackSvg" aria-label="A private schematic preview of your recorded walk"></svg></div><p class="tiny">This diagram still works without map tiles. GPS precision varies; verify access and conditions independently.</p></section>
+<section class="panel" id="discoveryPanel"><h2>Mark a Discovery</h2><p class="sub">Save a viewpoint, landmark, wildlife sighting, obstacle, interesting tree, or other discovery. Coordinates are optional; GPS needs to be active to attach current position.</p><label class="field">Marker type<select id="markerType"><option>Discovery</option><option>Potential entrance</option><option>Overlook</option><option>Bench idea</option><option>Obstacle</option><option>Wildlife</option><option>Trail junction</option><option>Scenery</option><option>Historic place</option><option>Plant or tree</option><option>Photo spot</option></select></label><label class="field">Name<input id="markerName" maxlength="75" placeholder="e.g. River overlook" /></label><label class="field">Notes<textarea id="markerNotes" maxlength="1400" placeholder="What did you notice?"></textarea></label><div class="row"><label class="row"><input type="checkbox" id="attachGPS"> Attach current GPS</label></div><label class="field">Attach a photo (optional)<input type="file" id="markerPhoto" accept="image/*"></label><button class="btn" id="saveMarker">Save Discovery</button><div class="status" id="markerStatus">Ready to add a discovery.</div></section></div>
+<div class="space"></div><section class="panel" id="savedDiscoveriesPanel"><div class="row" style="justify-content:space-between"><h2>Saved Discoveries</h2><span class="pill" id="markerCount">0 markers</span></div><div id="markerList"></div></section><p class="tiny">My Hikes & Expeditions is a personal journal, not a public access or navigation guide. Check local permissions and conditions before visiting any place. Never share private property access points or sensitive wildlife locations.</p>
+</main><script>
+'use strict';
+const KEY='tt_expeditions_001';
+const DEFAULT_PROJECTS={
+  riverside:{name:'Rainy River Riverside Park',status:'Community trail idea · access not confirmed',detail:'A proposed riverside nature trail and family exploration project. Saved records are private.'},
+  donahue:{name:'Donahue Farm Trail',status:'Proposed trail · public access unverified',detail:'A potential walking and nature trail on city-owned Donahue land. The city has discussed the Donahue donation and property, but no established public trail or approved route has been confirmed. Do not enter restricted areas or assume marked points are open to the public.'}
+};
+const starter=()=>({active:'exp001',activeProject:'riverside',projects:structuredClone(DEFAULT_PROJECTS),entries:[{id:'exp001',project:'riverside',name:'Rainy River Riverside Park — Expedition 001',date:'2026-11-30',notes:'',track:[],markers:[]},{id:'donahue001',project:'donahue',name:'Donahue Farm Trail — Planning Notes 001',date:'2026-11-30',notes:'Potential trail project. Confirm current ownership boundaries, legal public entry, permitted activities, and city approval before selecting a route or inviting others to visit.',track:[],markers:[]}]});
+let data=starter(),watchId=null,lastGPS=null;
+try{const raw=localStorage.getItem(KEY);if(raw){const loaded=JSON.parse(raw);if(loaded&&Array.isArray(loaded.entries)&&loaded.entries.length){data=loaded;}}}catch(e){}
+if(data.entries){
+  data.projects=Object.assign({},DEFAULT_PROJECTS,data.projects||{});
+  for(const entry of data.entries){
+    if(!entry.project) entry.project='riverside';
+    if(entry.id==='exp001' && entry.name==='Rainy River — Expedition 001') entry.name='Rainy River Riverside Park — Expedition 001';
+  }
+  // Do not recreate a hike that the user intentionally deleted.
+  if(!data.activeProject) data.activeProject=(data.entries.find(e=>e.id===data.active)||{}).project||'riverside';
+}
+const byId=id=>document.getElementById(id);
+function currentProjects(){return data.projects||DEFAULT_PROJECTS;}
+function makeId(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function cur(){return data.entries.find(x=>x.id===data.active&&x.project===data.activeProject)||data.entries.find(x=>x.project===data.activeProject)||data.entries[0];}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){byId('markerStatus').textContent='Storage is full. Export a backup and reduce photo sizes.';}}
+function msg(s,bad=false){byId('gpsStatus').textContent=s;byId('gpsStatus').classList.toggle('error',bad);}
+const escapeHTML=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function haversine(a,b){const R=3958.7613,r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlon=(b.lon-a.lon)*r,x=Math.sin(dlat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));}
+function lengthMi(track){return track.reduce((sum,p,i)=>i?sum+haversine(track[i-1],p):sum,0);}
+function trackPreview(){const entry=cur(),arr=entry.track,markers=entry.markers.filter(m=>m.lat!=null),coords=arr.concat(markers);const svg=byId('trackSvg');let body='<rect width="650" height="390" fill="#e3f4ff"/>';
+for(let i=0;i<9;i++)body+=`<line x1="${i*90}" y1="0" x2="${i*90}" y2="390" stroke="#c8e5f4"/><line x1="0" y1="${i*52}" x2="650" y2="${i*52}" stroke="#c8e5f4"/>`;
+if(!coords.length){body+='<text x="325" y="190" text-anchor="middle" font-size="20" fill="#5a859e">Record a GPS track to see its shape</text>';svg.innerHTML=body;return;}
+const xs=coords.map(p=>p.lon),ys=coords.map(p=>p.lat),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),sx=v=>35+(v-xmin)/(xmax-xmin||.0001)*580,sy=v=>355-(v-ymin)/(ymax-ymin||.0001)*320;
+if(arr.length>1){body+=`<polyline points="${arr.map(p=>sx(p.lon)+','+sy(p.lat)).join(' ')}" fill="none" stroke="#136aaf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;}arr.forEach((p,i)=>{if(i===0||i===arr.length-1){body+=`<circle cx="${sx(p.lon)}" cy="${sy(p.lat)}" r="7" fill="${i===0?'#25a468':'#d66b22'}" stroke="#fff" stroke-width="3"/>`;}});markers.forEach(m=>{body+=`<circle cx="${sx(m.lon)}" cy="${sy(m.lat)}" r="6" fill="#fbbe4d" stroke="#795c1d" stroke-width="2"/>`;});svg.innerHTML=body;}
+function hikeMiniMap(track){
+ const valid=(track||[]).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+ if(valid.length<2)return `<svg viewBox="0 0 300 110" role="img" aria-label="No GPS route recorded"><rect width="300" height="110" fill="#dbebd8"/><path d="M0 83Q60 52 115 82T300 65" fill="none" stroke="#8fc2a6" stroke-width="16"/><text x="150" y="58" text-anchor="middle" fill="#476a58" font-size="14" font-weight="700">No GPS route yet</text></svg>`;
+ const latmin=Math.min(...valid.map(p=>p.lat)),latmax=Math.max(...valid.map(p=>p.lat)),lonmin=Math.min(...valid.map(p=>p.lon)),lonmax=Math.max(...valid.map(p=>p.lon));
+ const w=Math.max(lonmax-lonmin,.00001),h=Math.max(latmax-latmin,.00001),ratio=Math.cos((latmax+latmin)/2*Math.PI/180);
+ const sx=p=>150+(p.lon-(lonmin+lonmax)/2)*ratio/Math.max(w*ratio,h*2.1)*230;
+ const sy=p=>55-(p.lat-(latmin+latmax)/2)/Math.max(h,w*ratio/2.1)*75;
+ const poly=valid.map(p=>sx(p).toFixed(1)+','+sy(p).toFixed(1)).join(' ');
+ const a=valid[0],b=valid[valid.length-1];
+ return `<svg viewBox="0 0 300 110" role="img" aria-label="Preview of recorded hiking route"><rect width="300" height="110" fill="#d7eacb"/><path d="M0 90Q52 37 100 68T207 62T300 33" fill="none" stroke="#a9cca0" stroke-width="13"/><polyline points="${poly}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${poly}" stroke="#096fb5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${sx(a)}" cy="${sy(a)}" r="6" fill="#20a278" stroke="white" stroke-width="2"/><circle cx="${sx(b)}" cy="${sy(b)}" r="6" fill="#e27737" stroke="white" stroke-width="2"/></svg>`;
+}
+function renderHikeHistory(){
+ const host=byId('savedHikesGrid'); if(!host)return;
+ const filter=byId('hikeFilter').value;
+ const entries=[...(data.entries||[])].filter(e=>!e.placeholder&&(filter!=='tracked'||(e.track||[]).length>0)).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || b.id.localeCompare(a.id));
+ host.replaceChildren();
+ if(!entries.length){host.innerHTML='<div class="hike-empty">No hikes match this filter. Tap Start Hike to create a new adventure.</div>';return;}
+ entries.forEach(e=>{
+   const place=e.location||(e.project==='personalhikes'?'Location not added':(currentProjects()[e.project]?.name||e.project||'Hiking location'));
+   const card=document.createElement('article');card.className='hike-card'+(e.id===cur().id?' active':'');
+   const thumb=document.createElement('div');thumb.className='hike-thumb';thumb.innerHTML=hikeMiniMap(e.track);
+   const content=document.createElement('div');content.className='hike-content';
+   const title=document.createElement('h3');title.textContent=e.name||'Untitled hike';
+   const location=document.createElement('div');location.className='tiny';location.textContent=place+' · '+(e.date||'Date not set');
+   const stats=document.createElement('div');stats.className='hike-stats';
+   if(e.weather&&Number.isFinite(Number(e.weather.temperature))){const wx=document.createElement('span');wx.textContent='🌤 '+Math.round(e.weather.temperature)+'°F · '+weatherDescription(e.weather.code);stats.append(wx);}
+   [[lengthMi(e.track||[]).toFixed(2)+' mi','miles'],[(e.track||[]).length+' GPS points','points'],[(e.markers||[]).length+' discoveries','discoveries']].forEach(([v])=>{const span=document.createElement('span');span.textContent=v;stats.append(span);});
+   const row=document.createElement('div');row.className='hike-actions';
+   const view=document.createElement('button');view.className='btn';view.type='button';view.textContent='🛰 View on Satellite Map';
+   view.addEventListener('click',()=>{if(watchId!==null){if(!confirm('Stop the current GPS recording to view a saved hike?'))return;stopGPS();}data.activeProject=e.project;data.active=e.id;persist();switchMapLayer('satellite');render();byId('generateReport').click();const pts=[...(e.start?[e.start]:[]),...(e.track||[]),...(e.markers||[]).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon))];if(pts.length)fitMapPoints(pts);byId('realHikeMap').scrollIntoView({behavior:'smooth',block:'center'});});
+   const details=document.createElement('button');details.className='btn subtle';details.type='button';details.textContent='Open Notes';details.addEventListener('click',()=>{if(watchId!==null){if(!confirm('Stop recording to open this hike?'))return;stopGPS();}data.activeProject=e.project;data.active=e.id;persist();render();byId('notes').scrollIntoView({behavior:'smooth',block:'center'});});
+   const rename=document.createElement('button');rename.className='btn hike-action-secondary';rename.type='button';rename.textContent='✎ Rename';
+   rename.addEventListener('click',()=>{
+     if(watchId!==null){alert('Stop GPS recording before renaming a hike.');return;}
+     const name=prompt('Rename this hike:',e.name||'Untitled hike');
+     if(name===null)return;
+     const trimmed=name.trim();if(!trimmed){alert('Please enter a hike name.');return;}
+     e.name=trimmed.slice(0,80);persist();render();
+   });
+   const del=document.createElement('button');del.className='btn hike-action-danger';del.type='button';del.textContent='🗑 Delete';
+   del.setAttribute('aria-label','Delete '+(e.name||'untitled hike'));
+   del.addEventListener('click',()=>deleteSavedHike(e.id));
+   row.append(view,details,rename,del);content.append(title,location,stats,row);card.append(thumb,content);host.append(card);
+ });
+}
+function deleteSavedHike(id){
+ const entry=data.entries.find(e=>e.id===id);
+ if(!entry)return;
+ if(watchId!==null){alert('Stop GPS recording before deleting a hike.');return;}
+ const name=entry.name||'Untitled hike';
+ const ok=confirm('Permanently delete "'+name+'"?\n\nThis removes its GPS route, photos, notes and discoveries from this device. It cannot be undone unless you exported a journal backup.\n\nPress OK to delete or Cancel to keep it.');
+ if(!ok)return;
+ const idx=data.entries.findIndex(e=>e.id===id);
+ if(idx<0)return;
+ data.entries.splice(idx,1);
+ if(!data.entries.some(e=>e.project===entry.project)){
+   // Keep a valid empty editor for the location without recreating a visible saved hike.
+   const fresh={id:makeId('hike_'),project:entry.project,name:'New Hike',date:new Date().toLocaleDateString('en-CA'),notes:'',track:[],markers:[],placeholder:true};
+   data.entries.push(fresh);
+ }
+ if(!data.entries.some(e=>e.id===data.active)){
+   const next=data.entries.find(e=>e.project===entry.project)||data.entries[0];
+   data.active=next.id;data.activeProject=next.project;
+ }
+ persist();render();
+ byId('gpsStatus').textContent='Hike deleted. Other hikes were preserved.';
+}
+byId('hikeFilter').addEventListener('change',renderHikeHistory);
+
+function render(){
+  const projects=currentProjects();const project=projects[data.activeProject]||projects.riverside;
+  const psel=byId('projectSelect');psel.innerHTML='';Object.entries(projects).forEach(([id,info])=>{let opt=document.createElement('option');opt.value=id;opt.textContent=info.name;psel.append(opt);});psel.value=data.activeProject;
+  byId('projectCard').innerHTML='<h3>'+escapeHTML(project.name)+'</h3><span class="project-tag '+(project.custom?'custom':'')+'">'+escapeHTML(project.status)+'</span><div class="project-info">'+escapeHTML(project.detail)+'</div>';
+  const sel=byId('expSelect');sel.innerHTML='';data.entries.filter(x=>x.project===data.activeProject).forEach(x=>{let op=document.createElement('option');op.value=x.id;op.textContent=x.name;sel.append(op);});sel.value=cur().id;byId('notes').value=cur().notes||'';byId('hikeDate').value=cur().date||'';const e=cur();byId('points').textContent=e.track.length;byId('distance').textContent=lengthMi(e.track).toFixed(2)+' mi';byId('accuracy').textContent=lastGPS?Math.round(lastGPS.accuracy)+' m':'—';byId('markerCount').textContent=e.markers.length+' markers';const list=byId('markerList');list.innerHTML='';if(!e.markers.length)list.innerHTML='<p class="sub">No discoveries saved yet. Try adding your first viewpoint, wildlife observation, or trail note.</p>';e.markers.forEach((m,i)=>{const block=document.createElement('div');block.className='entry';block.innerHTML=`<div class="row"><span class="pill">${escapeHTML(m.type)}</span><h3>${escapeHTML(m.name)}</h3></div><div class="tiny">${escapeHTML(m.time||'')}${m.lat!=null?' • GPS attached':''}</div><p>${escapeHTML(m.notes)}</p>${m.photo?`<div class="gallery"><img alt="Discovery photo" src="${m.photo}"></div>`:''}<div class="row"><button class="btn subtle" data-del="${i}">Delete marker</button></div>`;list.append(block);});list.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this private discovery?')){e.markers.splice(+b.dataset.del,1);persist();render();}});trackPreview();refreshMapLayers();renderHikeHistory();}
+byId('newProject').onclick=()=>{const n=prompt('Name the new hiking location (for example: Voyageurs Forest Walk):');if(!n||!n.trim())return;const id=makeId('place_');data.projects[id]={name:n.trim().slice(0,80),status:'Personal hiking location',detail:'A place in your private journal. Confirm access and trail conditions before you visit.',custom:true};data.activeProject=id;const expId=makeId('hike_');data.entries.push({id:expId,project:id,name:'First Hike',date:new Date().toLocaleDateString('en-CA'),notes:'',track:[],markers:[]});data.active=expId;persist();render();};
+byId('renameProject').onclick=()=>{const project=currentProjects()[data.activeProject];const name=prompt('Place name:',project.name);if(!name||!name.trim())return;project.name=name.trim().slice(0,80);persist();render();};
+byId('projectSelect').onchange=e=>{stopGPS();data.activeProject=e.target.value;data.active=(data.entries.find(x=>x.project===data.activeProject)||{}).id||data.active;persist();render();};
+byId('expSelect').onchange=e=>{stopGPS();data.active=e.target.value;persist();render();};
+byId('newExp').onclick=()=>{let n=prompt('Name this hike:',currentProjects()[data.activeProject].name+' — New Hike');if(!n||!n.trim())return;const id=makeId('hike_');data.entries.push({id,project:data.activeProject,name:n.trim().slice(0,80),date:new Date().toLocaleDateString('en-CA'),notes:'',track:[],markers:[]});data.active=id;persist();render();};
+byId('renameExp').onclick=()=>{let n=prompt('Expedition name:',cur().name);if(!n||!n.trim())return;cur().placeholder=false;cur().name=n.trim().slice(0,80);persist();render();};
+byId('hikeDate').onchange=()=>{cur().date=byId('hikeDate').value;persist();};
+byId('saveNotes').onclick=()=>{cur().placeholder=false;cur().notes=byId('notes').value;cur().date=byId('hikeDate').value;persist();byId('gpsStatus').textContent='Notes saved on this device.';};
+let lastFixTime=null,awakeWanted=false,wakeLockSentinel=null;
+async function requestAwake(){if(!awakeWanted)return; if(!navigator.wakeLock){msg("Screen-awake mode is not supported on this device. Keep the page visible while hiking.",true);return;} try{if(wakeLockSentinel)return;wakeLockSentinel=await navigator.wakeLock.request("screen");wakeLockSentinel.addEventListener("release",()=>{wakeLockSentinel=null;});byId("keepAwake").textContent="☀ Keep Screen Awake: On";}catch(err){msg("Screen awake unavailable: "+err.message+". Keep the page visible.",true);}}
+async function releaseAwake(){if(wakeLockSentinel){try{await wakeLockSentinel.release();}catch(e){}wakeLockSentinel=null;}}
+byId("keepAwake").onclick=()=>{awakeWanted=!awakeWanted;byId("keepAwake").setAttribute("aria-pressed",String(awakeWanted));byId("keepAwake").textContent=awakeWanted?"☀ Keep Screen Awake: On":"☀ Keep Screen Awake: Off";if(awakeWanted)requestAwake();else releaseAwake();};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&awakeWanted&&watchId!==null)requestAwake(); if(document.visibilityState==="hidden"&&watchId!==null)byId("gpsSignal").textContent="Browser hidden: Android may pause GPS. Bring the app back to the foreground.";});
+setInterval(()=>{const el=byId("gpsSignal");if(!el)return;const secs=lastFixTime?Math.round((Date.now()-lastFixTime)/1000):null;if(watchId!==null&&secs!==null)el.textContent=secs>30?"⚠ No new GPS fix for "+secs+" seconds. Check screen, permissions and location signal.":"GPS recording • last update "+secs+" seconds ago";else if(watchId===null&&lastFixTime)el.textContent="Last GPS fix "+new Date(lastFixTime).toLocaleTimeString()+" • Tracking stopped";},5000);
+// Titan's Tackle Weather Report: store a snapshot per hike; no fabricated historical weather.
+const weatherPending=new Set();
+function weatherDescription(code){
+ if(code===0)return 'Clear skies';
+ if([1,2,3].includes(code))return ['','Mostly clear','Partly cloudy','Overcast'][code];
+ if([45,48].includes(code))return 'Fog';
+ if([51,53,55,56,57].includes(code))return 'Drizzle';
+ if([61,63,65,66,67,80,81,82].includes(code))return 'Rain';
+ if([71,73,75,77,85,86].includes(code))return 'Snow';
+ if([95,96,99].includes(code))return 'Thunderstorms';
+ return 'Weather conditions';
+}
+function weatherShort(w){return Math.round(w.temperature)+'°F, '+weatherDescription(w.code)+', feels like '+Math.round(w.feelsLike)+'°F, wind '+Math.round(w.wind)+' mph';}
+function refreshWeatherCard(){
+ const host=byId('hikeWeatherSnapshot');if(!host)return;
+ const e=readyHikeId&&data.entries.find(x=>x.id===readyHikeId&&!x.placeholder);
+ if(!e){host.textContent='Create a hike to save the weather for that day.';return;}
+ const w=e.weather;
+ if(!w){host.textContent=weatherPending.has(e.id)?'Loading weather for this hike…':'No weather saved yet. Start GPS recording or tap Get Weather.';return;}
+ host.replaceChildren();
+ const grid=document.createElement('div');grid.className='weather-metrics';
+ [['Temperature',Math.round(w.temperature)+'°F'],['Conditions',weatherDescription(w.code)],['Feels like',Math.round(w.feelsLike)+'°F'],['Wind',Math.round(w.wind)+' mph']].forEach(([lab,val])=>{
+   const div=document.createElement('div');const small=document.createElement('small');small.textContent=lab;const strong=document.createElement('strong');strong.textContent=val;div.append(small,strong);grid.append(div);
+ });
+ const info=document.createElement('div');info.className='tiny';
+ info.textContent='Saved '+new Date(w.capturedAt).toLocaleString()+' • Weather observation '+w.observedAt+' • Source: Open-Meteo • Approximate conditions near GPS position';
+ host.append(grid,info);
+}
+async function fetchHikeWeather(hikeId,point,force=false){
+ const e=data.entries.find(x=>x.id===hikeId);if(!e||!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon))return;
+ if((e.weather&&!force)||weatherPending.has(hikeId))return;
+ weatherPending.add(hikeId);refreshWeatherCard();
+ try{
+   const u=new URL('https://api.open-meteo.com/v1/forecast');
+   u.searchParams.set('latitude',point.lat.toFixed(5));u.searchParams.set('longitude',point.lon.toFixed(5));
+   u.searchParams.set('current','temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m');
+   u.searchParams.set('temperature_unit','fahrenheit');u.searchParams.set('wind_speed_unit','mph');u.searchParams.set('timezone','auto');
+   const response=await fetch(u.href,{cache:'no-store'});if(!response.ok)throw Error('Weather service unavailable');
+   const answer=await response.json();const c=answer.current;
+   if(!c||!Number.isFinite(Number(c.temperature_2m)))throw Error('Weather data unavailable');
+   const still=data.entries.find(x=>x.id===hikeId);if(!still)return;
+   still.weather={temperature:Number(c.temperature_2m),feelsLike:Number(c.apparent_temperature),humidity:Number(c.relative_humidity_2m),wind:Number(c.wind_speed_10m),code:Number(c.weather_code),observedAt:c.time,capturedAt:new Date().toISOString(),lat:point.lat,lon:point.lon,source:'Open-Meteo'};
+   persist();renderHikeHistory();
+ }catch(err){const still=data.entries.find(x=>x.id===hikeId);if(still&&!still.weather&&readyHikeId===hikeId){byId('hikeWeatherSnapshot').textContent='Weather not available. Check your internet connection and try Get Weather again.';}}
+ finally{weatherPending.delete(hikeId);refreshWeatherCard();}
+}
+byId('quickWeatherRefresh').onclick=()=>{
+ const e=readyHikeId&&data.entries.find(x=>x.id===readyHikeId);if(!e)return;
+ const p=lastGPS||e.track?.at(-1)||e.start;
+ if(!p){byId('hikeWeatherSnapshot').textContent='First tap Find My GPS or Start Recording to get your location, then tap Get Weather.';return;}
+ fetchHikeWeather(e.id,p,true);
+};
+function positionSuccess(position){const p={lat:position.coords.latitude,lon:position.coords.longitude,accuracy:position.coords.accuracy,time:new Date(position.timestamp).toISOString()};lastGPS=p;lastFixTime=Date.now();showGPSOnMap(p,false);const weatherHike=readyHikeId&&data.entries.find(e=>e.id===readyHikeId);if(weatherHike&&!weatherHike.weather)fetchHikeWeather(weatherHike.id,p);if(watchId!==null){const a=cur().track,prev=a[a.length-1];if(!prev||haversine(prev,p)>.008){cur().placeholder=false;a.push(p);persist();render();}}msg('GPS recording. Coordinates stay on your device until you export them.');}
+function stopGPS(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}releaseAwake();byId('startGps').disabled=false;byId('stopGps').disabled=true;}
+byId('startGps').onclick=()=>{if(!navigator.geolocation){msg('Geolocation unavailable in this browser.',true);return;}if(!window.isSecureContext){msg('GPS requires HTTPS or another supported secure context. Upload this app to GitHub Pages first.',true);return;}if(watchId!==null)return;if(awakeWanted)requestAwake();watchId=navigator.geolocation.watchPosition(positionSuccess,e=>{msg('GPS error: '+e.message,true);stopGPS();},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});byId('startGps').disabled=true;byId('stopGps').disabled=false;msg('Requesting permission to record GPS track…');};
+byId('stopGps').onclick=()=>{stopGPS();releaseAwake();msg('Track stopped. You can export it as GPX.');};
+byId('clearTrack').onclick=()=>{if(confirm('Erase the GPS track for this expedition?')){cur().track=[];persist();render();}};
+function download(name,text,type){const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+byId('exportGpx').onclick=()=>{const e=cur();if(!e.track.length){msg('No GPS track points recorded yet.',true);return;}let gpx=`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Titans Tackle My Hikes" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${xml(e.name)}</name><trkseg>`+e.track.map(p=>`<trkpt lat="${p.lat}" lon="${p.lon}"><time>${xml(p.time)}</time></trkpt>`).join('')+'</trkseg></trk>'+e.markers.filter(m=>m.lat!=null).map(m=>`<wpt lat="${m.lat}" lon="${m.lon}"><name>${xml(m.name)}</name><desc>${xml(m.notes||'')}</desc></wpt>`).join('')+'</gpx>';download('Titans-Tackle-Hike-'+new Date().toISOString().slice(0,10)+'-Track.gpx',gpx,'application/gpx+xml');};
+byId('exportJournal').onclick=()=>download('Titans-Tackle-All-Hikes-Backup.json',JSON.stringify(data,null,2),'application/json');
+byId('importJournal').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||!Array.isArray(v.entries)||!v.entries.length||!v.entries.every(x=>typeof x.id==='string'&&Array.isArray(x.track)&&Array.isArray(x.markers)))throw Error('Invalid backup format');if(confirm('Replace your current expeditions with this backup?')){stopGPS();data=v;for(const e of data.entries){if(!e.project)e.project='riverside';}/* Keep deliberately deleted hike entries deleted. */data.projects=Object.assign({},DEFAULT_PROJECTS,v.projects||{});for(const entry of data.entries){if(!data.projects[entry.project])data.projects[entry.project]={name:entry.project,status:'Imported location',detail:'Imported from an earlier journal backup.',custom:true};}data.active=v.active||v.entries[0].id;data.activeProject=(data.entries.find(e=>e.id===data.active)||{}).project||'riverside';persist();render();}}catch(e){alert('Could not import: '+e.message);}ev.target.value='';};
+function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file){resolve('');return;}const image=new Image(),u=URL.createObjectURL(file);image.onload=()=>{const scale=Math.min(1,720/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.round(image.width*scale);c.height=Math.round(image.height*scale);c.getContext('2d').drawImage(image,0,0,c.width,c.height);URL.revokeObjectURL(u);resolve(c.toDataURL('image/jpeg',.65));};image.onerror=()=>{URL.revokeObjectURL(u);reject(Error('Photo could not be opened'));};image.src=u;});}
+byId('saveMarker').onclick=async()=>{const name=byId('markerName').value.trim();if(!name){byId('markerStatus').textContent='Please name this discovery first.';return;}if(byId('attachGPS').checked&&!lastGPS){byId('markerStatus').textContent='Start GPS tracking before adding a position, or turn off Attach GPS.';return;}try{let photo=await resizePhoto(byId('markerPhoto').files[0]);const m={name,type:byId('markerType').value,notes:byId('markerNotes').value.trim(),time:new Date().toLocaleString(),photo};if(byId('attachGPS').checked){m.lat=lastGPS.lat;m.lon=lastGPS.lon;}cur().placeholder=false;cur().markers.push(m);persist();byId('markerName').value='';byId('markerNotes').value='';byId('markerPhoto').value='';byId('markerStatus').textContent='Discovery saved on this device.';render();}catch(e){byId('markerStatus').textContent=e.message;}};
+
+// Standalone slippy-map renderer. Uses native canvas for layout, not a remote map JS/CSS CDN.
+// Switchable Esri World Imagery and OpenStreetMap street tiles. Controls remain functional if tiles fail.
+let chosenPosition=null, activeMapHike=null, gpsDot=null;
+const TILE=256, mapState={lat:48.60,lon:-93.25,zoom:11,drag:null,layer:"satellite"};
+const canvas=byId('mapCanvas'),context=canvas.getContext('2d');
+let cssW=900,cssH=430,renderQueued=false,failCount=0;
+const tileCache=new Map();
+function mapStatus(t){byId('mapLocationText').textContent=t;}
+function mapLink(p){if(!p)return;byId('openExternalMap').href='https://www.openstreetmap.org/?mlat='+p.lat.toFixed(6)+'&mlon='+p.lon.toFixed(6)+'#map=15/'+p.lat.toFixed(6)+'/'+p.lon.toFixed(6);}
+function latLimit(lat){return Math.max(-85.0511,Math.min(85.0511,lat));}
+function worldPoint(lat,lon,z){const f=Math.pow(2,z)*TILE,r=Math.PI/180,phi=latLimit(lat)*r;return {x:(lon+180)/360*f,y:(1-Math.asinh(Math.tan(phi))/Math.PI)/2*f};}
+function unproject(x,y,z){const f=Math.pow(2,z)*TILE;return {lon:x/f*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/f)))*180/Math.PI};}
+function screenPoint(p){const w=worldPoint(p.lat,p.lon,mapState.zoom),c=worldPoint(mapState.lat,mapState.lon,mapState.zoom);return {x:w.x-c.x+cssW/2,y:w.y-c.y+cssH/2};}
+function positionAt(x,y){const c=worldPoint(mapState.lat,mapState.lon,mapState.zoom);const p=unproject(c.x+x-cssW/2,c.y+y-cssH/2,mapState.zoom);return {lat:p.lat,lon:p.lon,time:new Date().toISOString()};}
+function clampCenter(p){mapState.lat=latLimit(p.lat);mapState.lon=Math.max(-180,Math.min(180,p.lon));}
+function requestMapRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;renderMapCanvas();});}
+function loadTile(z,x,y){const n=2**z;if(y<0||y>=n)return null;const xx=((x%n)+n)%n,key=mapState.layer+'/'+z+'/'+xx+'/'+y;
+ let item=tileCache.get(key);if(item)return item;
+ const img=new Image();item={img,status:'loading'};tileCache.set(key,item);
+ img.onload=()=>{item.status='ready';requestMapRender();};
+ img.onerror=()=>{item.status='failed';failCount++;if(failCount===1)byId('mapWarning').textContent='Some '+mapState.layer+' map tiles did not load. Check your internet connection, or switch between Satellite and Streets. Hiking notes and exports still work.';requestMapRender();};
+ img.referrerPolicy='no-referrer';img.src=mapState.layer==='satellite'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+xx:'https://tile.openstreetmap.org/'+z+'/'+xx+'/'+y+'.png';
+ if(tileCache.size>350){const first=tileCache.keys().next().value;tileCache.delete(first);}
+ return item;
+}
+function circle(x,y,r,fill,stroke='#fff',lineWidth=3){context.beginPath();context.arc(x,y,r,0,2*Math.PI);context.fillStyle=fill;context.fill();context.strokeStyle=stroke;context.lineWidth=lineWidth;context.stroke();}
+function routeDraw(points,color,width){if(!points.length)return;context.beginPath();points.forEach((p,i)=>{const v=screenPoint(p);if(i===0)context.moveTo(v.x,v.y);else context.lineTo(v.x,v.y);});context.strokeStyle=color;context.lineWidth=width;context.lineJoin='round';context.lineCap='round';context.stroke();}
+function renderMapCanvas(){
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ const bounds=canvas.getBoundingClientRect();if(!bounds.width||!bounds.height)return;
+ cssW=bounds.width;cssH=bounds.height;
+ if(canvas.width!==Math.round(cssW*dpr)||canvas.height!==Math.round(cssH*dpr)){canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);}
+ context.setTransform(dpr,0,0,dpr,0,0);context.clearRect(0,0,cssW,cssH);
+ context.fillStyle='#d6e7ee';context.fillRect(0,0,cssW,cssH);
+ const center=worldPoint(mapState.lat,mapState.lon,mapState.zoom);
+ const startX=Math.floor((center.x-cssW/2)/TILE),endX=Math.floor((center.x+cssW/2)/TILE),startY=Math.floor((center.y-cssH/2)/TILE),endY=Math.floor((center.y+cssH/2)/TILE);
+ for(let tx=startX;tx<=endX;tx++)for(let ty=startY;ty<=endY;ty++){
+  const px=Math.round(tx*TILE-center.x+cssW/2),py=Math.round(ty*TILE-center.y+cssH/2),item=loadTile(mapState.zoom,tx,ty);
+  if(item&&item.status==='ready')context.drawImage(item.img,px,py,TILE+1,TILE+1);
+  else {context.fillStyle=(tx+ty)%2?'#e1eef0':'#d9ecee';context.fillRect(px,py,TILE+1,TILE+1);context.strokeStyle='#c3d8e1';context.strokeRect(px,py,TILE,TILE);}
+ }
+ // Recorded route is always drawn above tiles.
+ const e=cur();if(e.track&&e.track.length>1){routeDraw(e.track,'#fff',9);routeDraw(e.track,'#0870be',5);}
+ if(e.start){const p=screenPoint(e.start);circle(p.x,p.y,10,'#13a577');}
+ for(const m of e.markers||[]){if(!Number.isFinite(m.lat)||!Number.isFinite(m.lon))continue;const p=screenPoint(m);circle(p.x,p.y,8,'#f4c14a','#7d5c12',2);}
+ if(chosenPosition){const p=screenPoint(chosenPosition);circle(p.x,p.y,9,'#bd72e5','#fff',3);}
+ if(gpsDot){const p=screenPoint(gpsDot);circle(p.x,p.y,9,'#1b71b2','#fff',3);}
+}
+function switchMapLayer(layer){if(layer!=="satellite"&&layer!=="street")return;mapState.layer=layer;failCount=0;for(const v of ["satellite","street"]){const b=byId(v==="satellite"?"satelliteView":"streetView");b.setAttribute("aria-pressed",String(v===layer));b.classList.toggle("subtle",v!==layer);}
+ byId("mapAttribution").innerHTML=layer==="satellite"?"Imagery: Esri, Maxar, Earthstar Geographics &amp; GIS User Community":`© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>`;byId("mapWarning").textContent=layer==="satellite"?"Satellite imagery shows terrain and tree cover, but it cannot confirm public access or safe trails. Tiles need internet.":"Street map may show trails and roads. Map tiles need internet. Verify trail access and conditions independently.";requestMapRender();}
+byId("satelliteView").onclick=()=>switchMapLayer("satellite");byId("streetView").onclick=()=>switchMapLayer("street");
+function initializeMap(){
+ const resize=()=>requestMapRender();window.addEventListener('resize',resize);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(byId('realHikeMap'));
+ // Tap selects point; drag pans map without accidentally saving a point.
+ canvas.addEventListener('pointerdown',ev=>{canvas.setPointerCapture(ev.pointerId);mapState.drag={x:ev.clientX,y:ev.clientY,startX:ev.clientX,startY:ev.clientY,center:worldPoint(mapState.lat,mapState.lon,mapState.zoom)};});
+ canvas.addEventListener('pointermove',ev=>{const d=mapState.drag;if(!d)return;const newX=d.center.x-(ev.clientX-d.startX),newY=d.center.y-(ev.clientY-d.startY);clampCenter(unproject(newX,newY,mapState.zoom));requestMapRender();});
+ canvas.addEventListener('pointerup',ev=>{const d=mapState.drag;mapState.drag=null;if(!d)return;const dist=Math.hypot(ev.clientX-d.startX,ev.clientY-d.startY);if(dist<7){const r=canvas.getBoundingClientRect();chosenPosition=positionAt(ev.clientX-r.left,ev.clientY-r.top);mapStatus('Selected location: '+chosenPosition.lat.toFixed(6)+', '+chosenPosition.lon.toFixed(6));mapLink(chosenPosition);requestMapRender();}});
+ canvas.addEventListener('pointercancel',()=>{mapState.drag=null;});
+ canvas.addEventListener('wheel',ev=>{ev.preventDefault();adjustZoom(ev.deltaY<0?1:-1);},{passive:false});
+ canvas.addEventListener('keydown',ev=>{if(ev.key==='+'||ev.key==='='){adjustZoom(1);ev.preventDefault();}if(ev.key==='-'){adjustZoom(-1);ev.preventDefault();}});
+ byId('zoomIn').onclick=()=>adjustZoom(1);byId('zoomOut').onclick=()=>adjustZoom(-1);
+ requestMapRender();
+}
+function adjustZoom(delta){mapState.zoom=Math.max(4,Math.min(18,mapState.zoom+delta));requestMapRender();}
+function centerMap(p,zoom=15){if(!p)return;clampCenter(p);mapState.zoom=zoom;requestMapRender();}
+function showGPSOnMap(p,center){if(!p)return;gpsDot=p;chosenPosition=p;mapStatus('GPS: '+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+(p.accuracy?' (±'+Math.round(p.accuracy)+' m)':''));mapLink(p);if(center)centerMap(p,15);else requestMapRender();}
+function drawRealMap(fit=false){if(fit){const e=cur();const pts=[...(e.start?[e.start]:[]),...(e.track||[]),...(e.markers||[]).filter(m=>Number.isFinite(m.lat)&&Number.isFinite(m.lon))];if(pts.length)fitMapPoints(pts);else requestMapRender();}else requestMapRender();}
+function fitMapPoints(points){if(!points.length)return;const latMin=Math.min(...points.map(p=>p.lat)),latMax=Math.max(...points.map(p=>p.lat)),lonMin=Math.min(...points.map(p=>p.lon)),lonMax=Math.max(...points.map(p=>p.lon));const center={lat:(latMin+latMax)/2,lon:(lonMin+lonMax)/2};
+ const r=canvas.getBoundingClientRect();let zoom=15;for(;zoom>4;zoom--){const a=worldPoint(latMin,lonMin,zoom),b=worldPoint(latMax,lonMax,zoom);if(Math.abs(b.x-a.x)<(r.width||800)*.72&&Math.abs(b.y-a.y)<(r.height||430)*.72)break;}
+ centerMap(center,zoom);
+}
+function refreshMapLayers(){const id=cur().id;const changed=activeMapHike!==id;if(changed){activeMapHike=id;chosenPosition=null;gpsDot=null;byId('mapReport').textContent='Choose Generate Hike Details to see your summary.';}drawRealMap(changed);}
+byId('gpsLocate').onclick=()=>{
+ if(!navigator.geolocation){msg('GPS unavailable on this device.',true);return;}
+ if(!window.isSecureContext){msg('GPS needs HTTPS. Open this page from app.titanstackle.com, not an insecure address.',true);return;}
+ msg('Finding your location… Allow location access if your browser asks.');navigator.geolocation.getCurrentPosition(pos=>{const p={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,time:new Date(pos.timestamp).toISOString()};lastGPS=p;showGPSOnMap(p,true);if(readyHikeId)fetchHikeWeather(readyHikeId,p);msg('Position found. Tap Set Hike Start Here to save this point.');},e=>msg('GPS not available: '+e.message+'. Check browser permissions and location services.',true),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
+byId('saveStart').onclick=()=>{if(!chosenPosition){msg('First use GPS or tap a point on the map.',true);return;}cur().placeholder=false;cur().start={...chosenPosition};persist();drawRealMap();msg('Hike start saved.');};
+byId('showWholeRoute').onclick=()=>{const e=cur(),pts=[...(e.start?[e.start]:[]),...(e.track||[]),...(e.markers||[]).filter(m=>Number.isFinite(m.lat))];if(pts.length)fitMapPoints(pts);else if(lastGPS)showGPSOnMap(lastGPS,true);else msg('No mapped points yet. Locate yourself or tap the map to set a start point.');};
+function buildHikeReport(){const e=cur(),pr=currentProjects()[e.project],track=e.track||[],start=e.start||track[0],last=track[track.length-1];const miles=lengthMi(track);return [
+'TITANS TACKLE · HIKING JOURNAL','Location: '+(e.location||(e.project==='personalhikes'?'Not specified':pr?.name||e.project)),'Hike: '+e.name,'Date: '+(e.date||'Not set'),
+'Length recorded: '+miles.toFixed(2)+' miles / '+(miles*1.609344).toFixed(2)+' km',
+'GPS track points: '+track.length,'Discoveries: '+e.markers.length,
+'Weather at '+(e.weather?.observedAt||'hike start')+': '+(e.weather?weatherShort(e.weather):'Not captured'),
+'Start: '+(start?start.lat.toFixed(6)+', '+start.lon.toFixed(6):'Not saved'),
+'Last recorded position: '+(last?last.lat.toFixed(6)+', '+last.lon.toFixed(6):'Not recorded'),
+'Notes: '+(e.notes||'None'),
+...e.markers.map(m=>'• '+m.type+': '+m.name+(m.lat!=null?' ('+m.lat.toFixed(5)+', '+m.lon.toFixed(5)+')':'')),
+'Planning journal only: public access, land boundaries and trail conditions are not verified.'
+].join('\n');}
+byId('generateReport').onclick=()=>{cur().notes=byId('notes').value;cur().date=byId('hikeDate').value;persist();byId('mapReport').textContent=buildHikeReport();msg('Hike report generated below the map.');};
+byId('printReport').onclick=()=>{byId('generateReport').click();window.print();};
+byId('exportGeojson').onclick=()=>{const e=cur(),features=[];
+ if(e.start)features.push({type:'Feature',geometry:{type:'Point',coordinates:[e.start.lon,e.start.lat]},properties:{name:e.name,kind:'start'}});
+ if(e.track.length)features.push({type:'Feature',geometry:{type:'LineString',coordinates:e.track.map(p=>[p.lon,p.lat])},properties:{name:e.name,kind:'recorded-track'}});
+ e.markers.filter(m=>m.lat!=null).forEach(m=>features.push({type:'Feature',geometry:{type:'Point',coordinates:[m.lon,m.lat]},properties:{name:m.name,kind:m.type,notes:m.notes}}));
+ if(!features.length){msg('No map data yet. Save a start position or GPS track first.',true);return;}
+ download('Titans-Tackle-Hike-'+(e.date||'Map')+'.geojson',JSON.stringify({type:'FeatureCollection',features},null,2),'application/geo+json');
+};
+initializeMap();
+
+render();
+
+// Simple navigation: the underlying journal and GPS engine are unchanged.
+const simpleNavButtons=[...document.querySelectorAll('.simple-nav button')];
+function simpleScreen(page){
+ document.body.dataset.page=page;
+ simpleNavButtons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===page)));
+ byId('quickRecord').style.display=page==='record'?'block':'none';
+ byId('quickExplore').style.display=page==='explore'?'block':'none';
+ byId('simplePageHint').textContent=page==='record'?'Record a walk and see your location':page==='saved'?'Tap a hike card to view its satellite route':'Look around without recording';
+ if(page==='saved'||page==='explore'){
+   byId('mapPanel').style.display='block';
+   if(page==='saved')byId('savedHikes').style.display='block';
+ }else{byId('mapPanel').style.display='block';}
+ if(typeof requestMapRender==='function')setTimeout(requestMapRender,80);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+let readyHikeId=null;
+function newHike(){
+ if(watchId!==null){alert('Finish recording the current hike first.');return;}
+ const name=byId('newHikeName').value.trim();
+ const location=byId('newHikeLocation').value.trim();
+ if(!name){byId('newHikeName').focus();alert('Please give this hike a name.');return;}
+ // Keep the same journal data format and project ID for compatibility with older backups.
+ const project='personalhikes';
+ if(!data.projects[project])data.projects[project]={name:'My Hikes',status:'Personal hiking journal',detail:'Hikes at any location.',custom:true};
+ const id=makeId('hike_');const today=new Date();
+ data.entries.push({id,project,name:name.slice(0,80),location:location.slice(0,100),date:today.toLocaleDateString('en-CA'),notes:'',track:[],markers:[],weather:null});
+ data.activeProject=project;data.active=id;readyHikeId=id;
+ persist();render();simpleRefresh();byId('quickOptionalDetails').open=false;
+ msg('Hike created. Tap Start Recording when ready.');
+}
+function simpleRefresh(){
+ const e=readyHikeId&&data.entries.find(x=>x.id===readyHikeId&&!x.placeholder);
+ if(readyHikeId&&!e)readyHikeId=null;
+ const active=Boolean(e);
+ byId('quickWelcome').hidden=active;
+ byId('quickReady').hidden=!active;
+ if(active){
+   if(document.activeElement!==byId('quickName'))byId('quickName').value=e.name;
+   if(document.activeElement!==byId('quickLocation'))byId('quickLocation').value=e.location||'';
+   byId('quickActive').textContent=(watchId!==null?'🔴 Recording: ':'Ready to record: ')+e.name+' · '+lengthMi(e.track||[]).toFixed(2)+' miles'+(e.location?' · '+e.location:'');
+   if(document.activeElement!==byId('quickNotes'))byId('quickNotes').value=e.notes||'';
+ }
+ byId('quickStartGps').disabled=watchId!==null||!active;
+ byId('quickStopGps').disabled=watchId===null;
+ byId('quickStartGps').textContent=watchId!==null?'● Recording…':'● Start Recording';
+ byId('quickAwake').textContent=awakeWanted?'☀ Screen Awake: On':'☀ Keep Screen Awake';
+ refreshWeatherCard();
+}
+simpleNavButtons.forEach(b=>b.addEventListener('click',()=>simpleScreen(b.dataset.view)));
+byId('newHikeForm').addEventListener('submit',ev=>{ev.preventDefault();newHike();});
+byId('quickAnother').onclick=()=>{if(watchId!==null){alert('Stop GPS recording before making a new hike.');return;}readyHikeId=null;byId('newHikeForm').reset();simpleRefresh();byId('newHikeName').focus();};
+byId('quickSaveDetails').onclick=()=>{
+ const e=readyHikeId&&data.entries.find(x=>x.id===readyHikeId);
+ if(!e)return;
+ const newName=byId('quickName').value.trim();
+ if(!newName){alert('Every hike needs a name.');byId('quickName').focus();return;}
+ e.name=newName.slice(0,80);e.location=byId('quickLocation').value.trim().slice(0,100);
+ persist();render();simpleRefresh();byId('quickOptionalDetails').open=false;msg('Hike details saved.');
+};
+byId('quickStartGps').onclick=()=>{byId('startGps').click();simpleRefresh();};
+byId('quickStopGps').onclick=()=>{byId('stopGps').click();simpleRefresh();};
+byId('quickLocate').onclick=()=>byId('gpsLocate').click();
+byId('quickAwake').onclick=()=>{byId('keepAwake').click();simpleRefresh();};
+byId('quickSaveNotes').onclick=()=>{byId('notes').value=byId('quickNotes').value;byId('saveNotes').click();simpleRefresh();};
+byId('quickAddDiscovery').onclick=()=>{document.body.classList.add('show-advanced');byId('toggleAdvanced').setAttribute('aria-pressed','true');byId('toggleAdvanced').textContent='⚙ Hide More Tools';byId('discoveryPanel').scrollIntoView({behavior:'smooth',block:'start'});};
+byId('quickExplorerGPS').onclick=()=>byId('gpsLocate').click();
+byId('quickExplorerSatellite').onclick=()=>byId('satelliteView').click();
+byId('quickExplorerStreets').onclick=()=>byId('streetView').click();
+byId('toggleAdvanced').onclick=()=>{
+ const on=document.body.classList.toggle('show-advanced');
+ byId('toggleAdvanced').setAttribute('aria-pressed',String(on));
+ byId('toggleAdvanced').textContent=on?'⚙ Hide More Tools':'⚙ More Tools';
+ if(typeof requestMapRender==='function')setTimeout(requestMapRender,80);
+};
+// Refresh the simple controls as the underlying recorder saves new track points.
+const nativeRender=render;
+render=function(){nativeRender();simpleRefresh();};
+window.setInterval(simpleRefresh,1800);
+simpleRefresh();simpleScreen('record');
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+/* Private test only: publishable key + RLS-protected database. Do not add secret keys. */
+(function(){
+const URL='https://ygdokoncrhhlaeqxxbby.supabase.co';
+const PUBLISHABLE_KEY='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
+const $=id=>document.getElementById(id);
+const status=(text,error=false)=>{const el=$('cloudStatus');el.textContent=text;el.style.color=error?'#a22525':'#21547c';};
+let client=null,me=null,busy=false;
+const updateUI=()=>{
+ $('cloudLoginArea').hidden=!!me;
+ $('cloudSignedInArea').hidden=!me;
+ $('cloudAccountLabel').textContent=me?'Signed in':'Not signed in';
+ $('cloudUserEmail').textContent=me?.email||'';
+};
+function currentClient(){if(!client)throw Error('Supabase library unavailable. Check internet access and open the page using HTTPS if possible.');return client;}
+async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){const msg=e?.message||String(e);status(msg==='Failed to fetch'?'Supabase connection failed. Check your internet and Supabase project status. If it persists, report this message.':msg,true);}finally{busy=false;}}
+function credentials(){const email=$('cloudEmail').value.trim();const password=$('cloudPassword').value;if(!email||!password)throw Error('Enter your email and password first.');return {email,password};}
+async function verifyUser(){const {data:resp,error}=await currentClient().auth.getUser();if(error)throw error; if(!resp.user)throw Error('Sign in before transferring hikes.');me=resp.user;updateUI();return me;}
+$('cloudSignIn').addEventListener('click',()=>run(async()=>{
+ const {email,password}=credentials();status('Signing in…');
+ const {error}=await currentClient().auth.signInWithPassword({email,password});if(error)throw error;
+ await verifyUser();status('Signed in. Use the cloud buttons when you are ready. Your local hikes have not been changed.');
+}));
+$('cloudSignUp').addEventListener('click',()=>run(async()=>{
+ const {email,password}=credentials();if(password.length<8)throw Error('Please use at least eight characters for your password.');
+ status('Creating account…');
+ const {data:result,error}=await currentClient().auth.signUp({email,password,options:{emailRedirectTo:'https://app.titanstackle.com/account-test.html'}});
+ if(error)throw error;
+ if(result.session){await verifyUser();status('Account created and signed in.');}
+ else status('Check your email for a Supabase confirmation link, then return here and sign in. The confirmation link returns to this HTTPS test page.');
+}));
+$('cloudSignOut').addEventListener('click',()=>run(async()=>{
+ const {error}=await currentClient().auth.signOut();if(error)throw error;me=null;updateUI();status('Signed out. Hikes remain stored locally on this device.');
+}));
+$('cloudUpload').addEventListener('click',()=>run(async()=>{
+ const user=await verifyUser();
+ if(watchId!==null)throw Error('Stop the GPS recorder before uploading a backup.');
+ const local=(data.entries||[]).filter(e=>e&&!e.placeholder&&(e.track?.length||e.markers?.length||e.notes?.trim()||e.weather||e._cloudId||e.id!=='exp001'&&e.id!=='donahue001'));
+ if(!local.length){status('No saved hikes to upload.');return;}
+ if(!confirm('Back up '+local.length+' saved hike(s) to your private cloud account? This does not remove them from your device.'))return;
+ status('Backing up hikes…');let done=0;
+ for(const entry of local){
+   const rowId=entry._cloudId||crypto.randomUUID();
+   const snapshot=JSON.parse(JSON.stringify(entry)); snapshot._cloudId=rowId;
+   const payload={id:rowId,user_id:user.id,name:(entry.name||'Untitled hike').slice(0,300),location:entry.location||null,hike_date:/^\d{4}-\d{2}-\d{2}$/.test(entry.date||'')?entry.date:new Date().toISOString().slice(0,10),hike_data:snapshot,updated_at:new Date().toISOString()};
+   const {error}=await currentClient().from('hikes').upsert(payload,{onConflict:'id'});
+   if(error)throw Error('Uploaded '+done+' hike(s); '+entry.name+' failed: '+error.message);
+   entry._cloudId=rowId;persist();done++;
+ }
+ status('Success: backed up '+done+' hike(s) to your account. Keep your local journal and JSON backup too.');
+}));
+$('cloudDownload').addEventListener('click',()=>run(async()=>{
+ const user=await verifyUser();
+ if(watchId!==null)throw Error('Stop recording before importing cloud hikes.');
+ status('Checking your private cloud hikes…');
+ const {data:rows,error}=await currentClient().from('hikes').select('id,user_id,name,location,hike_date,hike_data').eq('user_id',user.id).limit(1000);
+ if(error)throw error;
+ if(!rows.length){status('No hikes found in this cloud account. Back up hikes from your phone first.');return;}
+ const currentIds=new Set(data.entries.map(e=>e.id));
+ const cloudIds=new Set(data.entries.map(e=>e._cloudId).filter(Boolean));
+ let added=0,skipped=0;
+ const imported=[];
+ for(const row of rows){
+   const entry=row.hike_data;
+   if(!entry||typeof entry!=='object'||!Array.isArray(entry.track)||!Array.isArray(entry.markers)){skipped++;continue;}
+   if(cloudIds.has(row.id)){skipped++;continue;}
+   const copy={...entry,_cloudId:row.id};
+   // Different devices may both have the same starter-hike ID. Preserve both.
+   if(currentIds.has(copy.id)){copy.id='cloud_'+row.id.replaceAll('-','');}
+   imported.push(copy);currentIds.add(copy.id);cloudIds.add(row.id);
+ }
+ if(!imported.length){status('No new hikes to add. '+skipped+' already exist on this device or could not be imported. Existing hikes were not overwritten.');return;}
+ if(!confirm('Add '+imported.length+' missing hike(s) from the cloud to this device? Existing hikes will not be replaced.'))return;
+ imported.forEach(entry=>{
+   if(!data.projects[entry.project])data.projects[entry.project]={name:entry.location||'Imported Hikes',status:'Private imported hiking records',detail:'From your cloud account',custom:true};
+   data.entries.push(entry);added++;
+ });
+ persist();render();if(typeof simpleRefresh==='function')simpleRefresh();
+ status('Added '+added+' hike(s) from your account. Skipped '+skipped+' already-existing or invalid entries. GPS records and discovery notes were kept in each imported hike.');
+}));
+async function init(){
+ if(location.protocol==='file:')status('Testing sign-in over HTTPS.');
+ if(!window.supabase||typeof window.supabase.createClient!=='function'){
+   status('Could not load Supabase. Check your internet connection or try Chrome/Edge with the page served over HTTPS.',true);return;
+ }
+ client=window.supabase.createClient(URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data:res,error}=await client.auth.getSession();if(error)status(error.message,true);
+ me=res?.session?.user||null;updateUI();
+ if(me)status('Signed in as '+me.email+'. Your local hiking records have not been changed.');
+ else status('Ready. Sign in or create an account. Cloud transfer is optional and manual during this private test.');
+ client.auth.onAuthStateChange((_event,session)=>{me=session?.user||null;updateUI();});
+}
+init().catch(e=>status(e.message,true));
+})();
+</script>
+<script id="tt-safe-auto-sync">
+(()=>{
+'use strict';
+const ss=id=>document.getElementById(id);
+let client=null,user=null,ticking=false,enabled=false,timer=null,lastError='',changeTimer=null;
+const URL='https://ygdokoncrhhlaeqxxbby.supabase.co', KEY_PUBLIC='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
+const LOCK='tt_hiking_autosync_owner';
+function message(t,err=false){ss('safeSyncStatus').textContent=t;ss('safeSyncStatus').style.color=err?'#a22525':'#21547c';ss('safeSyncBadge').textContent=enabled?'On':'Off';}
+function ownerKey(id){return 'tt_hike_sync_baseline_'+id}
+function optKey(id){return 'tt_hike_auto_enabled_'+id}
+function digest(o){const txt=JSON.stringify(o);let n=2166136261;for(let i=0;i<txt.length;i++){n^=txt.charCodeAt(i);n=Math.imul(n,16777619)}return (n>>>0).toString(16)+':'+txt.length}
+function clean(e){const x=JSON.parse(JSON.stringify(e));delete x._cloudId;delete x._syncConflict;delete x.id;return x}
+function same(e,r){return digest(clean(e))===digest(clean(r))}
+function getMeta(){try{return JSON.parse(localStorage.getItem(ownerKey(user.id))||'{}')}catch{return {}}}
+function setMeta(m){localStorage.setItem(ownerKey(user.id),JSON.stringify(m))}
+function eligible(e){return e&&!e.placeholder&&(e.track?.length||e.markers?.length||e.notes?.trim()||e.weather||e._cloudId||(e.id!=='exp001'&&e.id!=='donahue001'))}
+function addEntry(e){if(!data.projects[e.project])data.projects[e.project]={name:e.location||'Imported Hikes',status:'Private imported hiking records',detail:'Imported from your own cloud',custom:true};data.entries.push(e)}
+function uniqueId(target){const ids=new Set(data.entries.filter(e=>e!==target).map(e=>e.id));if(ids.has(target.id))target.id='synced_'+crypto.randomUUID().replaceAll('-','')}
+function forkLocal(e,remoteId){const version=JSON.parse(JSON.stringify(e));version.id='conflict_'+crypto.randomUUID().replaceAll('-','');version._cloudId=null;version.name=(version.name||'Hike')+' (other device edits)';version._syncConflict=true;addEntry(version);return version}
+async function identify(){if(!window.supabase?.createClient)throw Error('Account service unavailable');client??=window.supabase.createClient(URL,KEY_PUBLIC,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const a=await client.auth.getUser();if(a.error)throw a.error;if(!a.data.user)throw Error('Sign in to your Titans Tackle account above first.');user=a.data.user;const locked=localStorage.getItem(LOCK);if(locked&&locked!==user.id)throw Error('This browser has hiking records linked to a different adult account. Automatic sync is paused to prevent cross-account mixing. Export a journal backup before using another account.');return user}
+function checkOwner(){const lock=localStorage.getItem(LOCK);if(lock&&user&&lock!==user.id)throw Error('Wrong account for this device. Sync paused.')}
+function rowFrom(e,id){const snapshot=JSON.parse(JSON.stringify(e));snapshot._cloudId=id;return {id,user_id:user.id,name:String(e.name||'Untitled hike').slice(0,300),location:e.location||null,hike_date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:new Date().toISOString().slice(0,10),hike_data:snapshot,updated_at:new Date().toISOString()}}
+async function sync(force=false){
+ if(ticking||(!enabled&&!force)||!navigator.onLine)return;
+ ticking=true;let adds=0,pulls=0,uploads=0,conflicts=0,skipped=0;
+ try{
+  await identify();checkOwner();if(watchId!==null){message('Recording GPS; sync resumes when recording stops.');return}
+  const meta=getMeta();
+  const q=await client.from('hikes').select('id,user_id,hike_data,updated_at').eq('user_id',user.id).limit(1000);
+  if(q.error)throw q.error;
+  if(q.data.length===1000)throw Error('Cloud has at least 1,000 hikes; automatic sync paused for safe review.');
+  const rows=new Map(q.data.map(r=>[r.id,r]));
+  const existingIds=new Set(data.entries.map(e=>e.id));
+  let changed=false;
+  for(const r of q.data){
+   const remote=r.hike_data;
+   if(!remote||!Array.isArray(remote.track)||!Array.isArray(remote.markers)){skipped++;continue}
+   let local=data.entries.find(e=>e._cloudId===r.id);
+   if(!local){
+    const copy=JSON.parse(JSON.stringify(remote));copy._cloudId=r.id;uniqueId(copy);addEntry(copy);existingIds.add(copy.id);meta[r.id]=digest(clean(copy));adds++;changed=true;continue
+   }
+   const remoteHash=digest(clean(remote)),localHash=digest(clean(local)),base=meta[r.id];
+   if(remoteHash===localHash){meta[r.id]=remoteHash;continue}
+   if(!base){
+    // No common ancestor: keep both versions; do not silently discard either.
+    const fork=forkLocal(local,r.id);
+    Object.assign(local,JSON.parse(JSON.stringify(remote)),{id:local.id,_cloudId:r.id});
+    meta[r.id]=digest(clean(local));conflicts++;changed=true;
+    continue
+   }
+   if(remoteHash!==base && localHash===base){
+    const stableId=local.id;Object.assign(local,JSON.parse(JSON.stringify(remote)),{id:stableId,_cloudId:r.id});meta[r.id]=digest(clean(local));pulls++;changed=true;continue
+   }
+   if(remoteHash!==base && localHash!==base){
+    forkLocal(local,r.id);
+    const stableId=local.id;Object.assign(local,JSON.parse(JSON.stringify(remote)),{id:stableId,_cloudId:r.id});meta[r.id]=digest(clean(local));conflicts++;changed=true;continue
+   }
+  }
+  if(changed){persist();render();if(typeof simpleRefresh==='function')simpleRefresh()}
+  for(const e of (data.entries||[]).filter(eligible)){
+   const id=e._cloudId,remote=id&&rows.get(id);
+   if(remote){
+    const localHash=digest(clean(e)),cloudHash=digest(clean(remote.hike_data)),base=meta[id];
+    if(localHash===cloudHash){meta[id]=localHash;continue}
+    if(base && cloudHash===base && localHash!==base){
+     // Compare server updated_at when committing to avoid clobbering a concurrent upload.
+     const payload=rowFrom(e,id);
+     const q=await client.from('hikes').update(payload).eq('id',id).eq('user_id',user.id).eq('updated_at',remote.updated_at).select('id');
+     if(q.error)throw q.error;
+     if(q.data?.length){meta[id]=localHash;uploads++}else{skipped++;message('A hike changed in the cloud during sync. It will be reviewed on the next pass.')}
+    }else{skipped++}
+   }else{
+    if(id && meta[id]){skipped++;continue} // Missing cloud record: never resurrect a possible deletion.
+    const uuid=crypto.randomUUID(),payload=rowFrom(e,uuid);
+    const q=await client.from('hikes').insert(payload);if(q.error)throw q.error;
+    e._cloudId=uuid;meta[uuid]=digest(clean(e));uploads++;changed=true;
+   }
+  }
+  if(changed)persist();setMeta(meta);
+  message('Sync complete: '+adds+' new, '+pulls+' updated, '+uploads+' uploaded, '+conflicts+' preserved as separate copies'+(skipped?', '+skipped+' skipped/review needed':'')+'. Keep your JSON backup.');
+ }catch(e){lastError=String(e?.message||e);message('Sync paused: '+lastError,true)}finally{ticking=false}
+}
+function updateButtons(){ss('safeSyncBadge').textContent=enabled?'On':'Off';ss('safeSyncEnable').disabled=enabled;ss('safeSyncDisable').disabled=!enabled}
+async function enable(){try{await identify();if(!confirm('Have you exported a JSON Journal Backup from More Tools on this device? Automatic sync can merge hikes into this browser; any conflicting edits will be copied, not discarded.'))return;
+  localStorage.setItem(LOCK,user.id);localStorage.setItem(optKey(user.id),'yes');enabled=true;updateButtons();message('Automatic sync enabled. Checking cloud…');await sync();
+ }catch(e){message(String(e.message||e),true)}}
+ss('safeSyncEnable').onclick=enable;
+ss('safeSyncDisable').onclick=()=>{enabled=false;if(user)localStorage.removeItem(optKey(user.id));updateButtons();message('Automatic sync paused. Existing hikes kept.')};
+ss('safeSyncNow').onclick=()=>sync(true);
+const originalPersist=persist;
+persist=function(){originalPersist();if(enabled&&!ticking){clearTimeout(changeTimer);changeTimer=setTimeout(()=>sync(),3000)}};
+window.addEventListener('focus',()=>{if(enabled)sync()});
+window.addEventListener('online',()=>{if(enabled)sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&enabled)sync()});
+timer=setInterval(()=>{if(enabled&&document.visibilityState==='visible')sync()},60000);
+(async()=>{try{await identify();enabled=localStorage.getItem(optKey(user.id))==='yes';updateButtons();if(enabled)await sync();else message('Automatic sync is off. First export Journal Backup, then enable it on your phone and computer.')}catch(e){updateButtons();message(String(e.message||e))}})();
+})();
+</script>
+<script id="tt-character-bridge-script">
+(async()=>{
+'use strict';
+const URL='https://ygdokoncrhhlaeqxxbby.supabase.co',KEY='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
+const colors={orange:'#eb721c',blue:'#1677aa',green:'#367d51',red:'#b75051',gold:'#f8a727',navy:'#234965',warm:'#e8b388',tan:'#bc845d',deep:'#80533a',pale:'#f2d0b2'};
+function avatarSvg(c){const coat=colors[c.shirt],face=colors[c.face],vest=c.vest==='none'?null:colors[c.vest];const cap=c.hat==='none'?'':c.hat==='beanie'?'<path d="M74 89 Q78 40 128 42 Q175 44 180 91 Z" fill="#164d70"/><rect x="69" y="82" width="115" height="18" rx="8" fill="#0a6387"/>':c.hat==='wide'?'<ellipse cx="127" cy="92" rx="75" ry="13" fill="#41784a"/><path d="M82 86 Q79 40 127 43 Q169 41 174 87 Z" fill="#4c9560"/>':'<path d="M76 86 Q81 43 125 43 Q174 41 178 88 Z" fill="#0c678a"/><path d="M117 86 Q167 84 194 94 Q161 110 114 100" fill="#07445c"/>';
+const vestFront=vest?'<path d="M87 170 L113 171 L121 264 L73 264 Z M144 170 L169 170 L180 264 L136 264 Z" fill="'+vest+'"/><path d="M91 188 L109 189 M148 188 L166 189" stroke="#fff" stroke-width="5"/><rect x="109" y="212" width="40" height="12" rx="4" fill="#343f48"/>':'';
+const tool=c.gear==='rod'?'<path d="M183 252 Q204 145 234 25" fill="none" stroke="#6d4b2b" stroke-width="6" stroke-linecap="round"/><path d="M234 25 Q242 52 214 82" fill="none" stroke="#94aebb" stroke-width="1.8"/><circle cx="193" cy="218" r="14" fill="#dce4e5" stroke="#334753" stroke-width="5"/>':c.gear==='paddle'?'<path d="M216 33 L188 238" stroke="#875d32" stroke-width="9" stroke-linecap="round"/><ellipse cx="214" cy="37" rx="13" ry="27" transform="rotate(11 214 37)" fill="#b7854d"/>':c.gear==='pack'?'<rect x="49" y="180" width="38" height="89" rx="13" fill="#4e694c" stroke="#244435" stroke-width="5"/>':'';
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 320" role="img" aria-label="Custom outdoors character">'+
+'<ellipse cx="128" cy="294" rx="88" ry="14" fill="#669e99" opacity=".35"/>'+tool+
+'<path d="M95 260 L95 290 Q82 307 55 300 L55 292 L85 282 L85 250 M151 260 L155 291 Q168 307 192 300 L192 292 L169 283 L165 252" fill="#263e56" stroke="#263e56" stroke-width="13" stroke-linecap="round"/>'+
+'<path d="M73 181 Q75 155 104 156 L150 156 Q184 154 186 184 L180 267 L70 267 Z" fill="'+coat+'" stroke="#264c59" stroke-width="4"/>'+
+'<path d="M84 190 L64 242 M172 188 L193 241" stroke="'+face+'" stroke-width="19" stroke-linecap="round"/>'+
+vestFront+
+'<rect x="114" y="139" width="27" height="29" rx="8" fill="'+face+'"/>'+
+'<ellipse cx="127" cy="110" rx="53" ry="57" fill="'+face+'" stroke="#805e48" stroke-width="3"/>'+
+'<path d="M79 91 Q90 43 145 56 Q174 66 173 90" fill="#4d392d"/>'+
+'<circle cx="110" cy="113" r="4" fill="#23393e"/><circle cx="145" cy="113" r="4" fill="#23393e"/>'+
+'<path d="M116 135 Q129 145 140 133" stroke="#714d43" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+cap+
+'<text x="126" y="255" fill="white" font-size="9" font-weight="800" font-family="sans-serif" text-anchor="middle">TT</text>'+
+'</svg>'}
+
+const target=document.getElementById('tt-character-display'),box=document.querySelector('#tt-character-bridge .tt-char-grid');
+try{
+ if(!window.supabase?.createClient)throw Error('Account service unavailable');
+ const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const auth=await db.auth.getUser();if(auth.error)throw auth.error;
+ const user=auth.data.user,id=sessionStorage.getItem('tt_hub_profile');
+ if(!user||!id)throw Error('Choose a family profile in the Hub');
+ const r=await db.from('family_profiles').select('id,display_name,profile_type,avatar').eq('id',id).eq('owner_id',user.id).maybeSingle();
+ if(r.error)throw r.error;if(!r.data)throw Error('Profile not found in your account');
+ const p=r.data;
+ target.textContent='Exploring as '+p.display_name+(p.avatar?.character?'':' • Create a fishing character from the Hub');
+ const badge=document.createElement('div');
+ if(p.avatar?.character){
+  const c=p.avatar.character,valid={hat:['cap','beanie','wide','none'],shirt:['orange','blue','green','red'],vest:['gold','navy','none'],gear:['rod','paddle','pack','none'],face:['warm','tan','deep','pale']};
+  const defaults={hat:'cap',shirt:'orange',vest:'gold',gear:'rod',face:'warm'};
+  const clean=Object.fromEntries(Object.keys(defaults).map(k=>[k,valid[k].includes(c[k])?c[k]:defaults[k]]));
+  badge.innerHTML=avatarSvg(clean);box.prepend(badge);
+ }else{badge.textContent=p.avatar?.emoji||'🎣';badge.style.fontSize='2.5rem';box.prepend(badge)}
+}catch(e){target.textContent='Character unavailable. Open the Adventure Hub to choose a profile.'}
+})();
+</script></body></html>
