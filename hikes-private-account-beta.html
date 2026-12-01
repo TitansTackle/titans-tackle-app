@@ -670,7 +670,7 @@ async function init(){
  me=res?.session?.user||null;updateUI();
  if(me)status('Signed in as '+me.email+'. Your local hiking records have not been changed.');
  else status('Ready. Sign in or create an account. Cloud transfer is optional and manual during this private test.');
- client.auth.onAuthStateChange((event,session)=>{me=session?.user||null;updateUI();if(event==='SIGNED_OUT'||(me&&me.id!==trustedUser.id)){window.location.replace('./adventure-hub-v6.html')}});
+ client.auth.onAuthStateChange((event,session)=>{me=session?.user||null;updateUI();if(event==='SIGNED_OUT'||(me&&me.id!==trustedUser.id)){document.body.style.visibility='hidden';window.location.replace('./adventure-hub-v6.html')}});
 }
 init().catch(e=>status(e.message,true));
 })();
@@ -681,7 +681,7 @@ init().catch(e=>status(e.message,true));
 const ss=id=>document.getElementById(id);
 let client=null,user=null,ticking=false,enabled=false,timer=null,lastError='',changeTimer=null;
 const URL='https://ygdokoncrhhlaeqxxbby.supabase.co', KEY_PUBLIC='sb_publishable_byEeaAAOXBHrH5X32KAtjw_JGNgsMpE';
-const LOCK='tt_hiking_private_autosync_owner';
+const LOCK='tt_hiking_private_autosync_owner_'+trustedUser.id;
 function message(t,err=false){ss('safeSyncStatus').textContent=t;ss('safeSyncStatus').style.color=err?'#a22525':'#21547c';ss('safeSyncBadge').textContent=enabled?'On':'Off';}
 function ownerKey(id){return 'tt_hike_private_sync_baseline_'+id}
 function optKey(id){return 'tt_hike_private_auto_enabled_'+id}
@@ -694,9 +694,9 @@ function eligible(e){return e&&!e.placeholder&&(e.track?.length||e.markers?.leng
 function addEntry(e){if(!data.projects[e.project])data.projects[e.project]={name:e.location||'Imported Hikes',status:'Private imported hiking records',detail:'Imported from your own cloud',custom:true};data.entries.push(e)}
 function uniqueId(target){const ids=new Set(data.entries.filter(e=>e!==target).map(e=>e.id));if(ids.has(target.id))target.id='synced_'+crypto.randomUUID().replaceAll('-','')}
 function forkLocal(e,remoteId){const version=JSON.parse(JSON.stringify(e));version.id='conflict_'+crypto.randomUUID().replaceAll('-','');version._cloudId=null;version.name=(version.name||'Hike')+' (other device edits)';version._syncConflict=true;addEntry(version);return version}
-async function identify(){if(!window.supabase?.createClient)throw Error('Account service unavailable');client??=window.supabase.createClient(URL,KEY_PUBLIC,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const a=await client.auth.getUser();if(a.error)throw a.error;if(!a.data.user)throw Error('Sign in to your Titans Tackle account above first.');user=a.data.user;const locked=localStorage.getItem(LOCK);if(locked&&locked!==user.id)throw Error('This browser has hiking records linked to a different adult account. Automatic sync is paused to prevent cross-account mixing. Export a journal backup before using another account.');return user}
-function checkOwner(){const lock=localStorage.getItem(LOCK);if(lock&&user&&lock!==user.id)throw Error('Wrong account for this device. Sync paused.')}
-function rowFrom(e,id){const snapshot=JSON.parse(JSON.stringify(e));snapshot._cloudId=id;return {id,user_id:user.id,name:String(e.name||'Untitled hike').slice(0,300),location:e.location||null,hike_date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:new Date().toISOString().slice(0,10),hike_data:snapshot,updated_at:new Date().toISOString()}}
+async function identify(){if(!window.supabase?.createClient)throw Error('Account service unavailable');client??=window.supabase.createClient(URL,KEY_PUBLIC,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const a=await client.auth.getUser();if(a.error)throw a.error;if(!a.data.user)throw Error('Sign in to your Titans Tackle account above first.');if(a.data.user.id!==trustedUser.id)throw Error('Account changed. Return to Adventure Hub before syncing.');user=a.data.user;const locked=localStorage.getItem(LOCK);if(locked&&locked!==user.id)throw Error('This browser has hiking records linked to a different adult account. Automatic sync is paused to prevent cross-account mixing. Export a journal backup before using another account.');return user}
+function checkOwner(){if(!user||user.id!==trustedUser.id)throw Error('Account changed. Sync paused.');const lock=localStorage.getItem(LOCK);if(lock&&user&&lock!==user.id)throw Error('Wrong account for this device. Sync paused.')}
+function rowFrom(e,id){const snapshot=JSON.parse(JSON.stringify(e));snapshot._cloudId=id;return {id,user_id:trustedUser.id,name:String(e.name||'Untitled hike').slice(0,300),location:e.location||null,hike_date:/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:new Date().toISOString().slice(0,10),hike_data:snapshot,updated_at:new Date().toISOString()}}
 async function sync(force=false){
  if(ticking||(!enabled&&!force)||!navigator.onLine)return;
  ticking=true;let adds=0,pulls=0,uploads=0,conflicts=0,skipped=0;
@@ -763,7 +763,7 @@ async function enable(){try{await identify();if(!confirm('Have you exported a JS
  }catch(e){message(String(e.message||e),true)}}
 ss('safeSyncEnable').onclick=enable;
 ss('safeSyncDisable').onclick=()=>{enabled=false;if(user)localStorage.removeItem(optKey(user.id));updateButtons();message('Automatic sync paused. Existing hikes kept.')};
-ss('safeSyncNow').onclick=()=>sync(true);
+ss('safeSyncNow').onclick=()=>{if(!enabled){message('Enable Automatic Sync after exporting a backup first.',true);return;}return sync();};
 const originalPersist=persist;
 persist=function(){originalPersist();if(enabled&&!ticking){clearTimeout(changeTimer);changeTimer=setTimeout(()=>sync(),3000)}};
 window.addEventListener('focus',()=>{if(enabled)sync()});
